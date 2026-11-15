@@ -1,0 +1,88 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-fe6ad2ce14d9857830e7.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.15"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "franka_teleop_ros2",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "franka_teleop_ros2_controllers::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-franka_teleop_ros2_controllers-811e0abab7c0c541c288.json",
+					"name" : "franka_teleop_ros2_controllers",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "franka_teleop_ros2_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-franka_teleop_ros2_uninstall-3a0e634fcd05911722e0.json",
+					"name" : "franka_teleop_ros2_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "leader_falcon_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-leader_falcon_node-5ed9087a239c5e8b931c.json",
+					"name" : "leader_falcon_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-3228902dc6f3d5d6e1dd.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_teleop_ros2",
+		"source" : "/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/src/franka_teleop_ros2"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 6
+	}
+}

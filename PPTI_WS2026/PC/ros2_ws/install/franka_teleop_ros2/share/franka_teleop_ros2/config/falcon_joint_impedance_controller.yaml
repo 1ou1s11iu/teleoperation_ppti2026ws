@@ -1,0 +1,13 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 1000
+    
+    falcon_joint_impedance_controller:
+      type: franka_teleop_ros2/FalconJointImpedanceController
+
+falcon_joint_impedance_controller:
+  ros__parameters:
+    arm_id: fr3
+    k_gains: [100.0, 100.0, 100.0, 100.0, 50.0, 30.0, 10.0]
+    d_gains: [10.0, 10.0, 10.0, 10.0, 5.0, 3.0, 1.0]
+    workspace_scale: 0.5

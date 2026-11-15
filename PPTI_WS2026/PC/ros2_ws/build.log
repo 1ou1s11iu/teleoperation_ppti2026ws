@@ -1,0 +1,65 @@
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.ament:The path '/home/dexin/ros2_ws/install/franka_bringup' in the environment variable AMENT_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.ament:The path '/home/dexin/ros2_ws/install/franka_robot_state_broadcaster' in the environment variable AMENT_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.ament:The path '/home/dexin/ros2_ws/install/franka_example_controllers' in the environment variable AMENT_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.ament:The path '/home/dexin/ros2_ws/install/franka_semantic_components' in the environment variable AMENT_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.ament:The path '/home/dexin/ros2_ws/install/franka_gazebo_bringup' in the environment variable AMENT_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.ament:The path '/home/dexin/ros2_ws/install/franka_ign_ros2_control' in the environment variable AMENT_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.ament:The path '/home/dexin/ros2_ws/install/franka_hardware' in the environment variable AMENT_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.ament:The path '/home/dexin/ros2_ws/install/franka_msgs' in the environment variable AMENT_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.ament:The path '/home/dexin/ros2_ws/install/franka_description' in the environment variable AMENT_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.catkin:The path '/home/dexin/ros2_ws/install/franka_bringup' in the environment variable CMAKE_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.catkin:The path '/home/dexin/ros2_ws/install/franka_robot_state_broadcaster' in the environment variable CMAKE_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.catkin:The path '/home/dexin/ros2_ws/install/franka_example_controllers' in the environment variable CMAKE_PREFIX_PATH doesn't exist
+[0.368s] WARNING:colcon.colcon_ros.prefix_path.catkin:The path '/home/dexin/ros2_ws/install/franka_semantic_components' in the environment variable CMAKE_PREFIX_PATH doesn't exist
+[0.369s] WARNING:colcon.colcon_ros.prefix_path.catkin:The path '/home/dexin/ros2_ws/install/franka_gazebo_bringup' in the environment variable CMAKE_PREFIX_PATH doesn't exist
+[0.369s] WARNING:colcon.colcon_ros.prefix_path.catkin:The path '/home/dexin/ros2_ws/install/franka_ign_ros2_control' in the environment variable CMAKE_PREFIX_PATH doesn't exist
+[0.369s] WARNING:colcon.colcon_ros.prefix_path.catkin:The path '/home/dexin/ros2_ws/install/franka_hardware' in the environment variable CMAKE_PREFIX_PATH doesn't exist
+[0.369s] WARNING:colcon.colcon_ros.prefix_path.catkin:The path '/home/dexin/ros2_ws/install/franka_msgs' in the environment variable CMAKE_PREFIX_PATH doesn't exist
+[0.369s] WARNING:colcon.colcon_ros.prefix_path.catkin:The path '/home/dexin/ros2_ws/install/franka_description' in the environment variable CMAKE_PREFIX_PATH doesn't exist
+Starting >>> franka_msgs
+Starting >>> franka_description
+Starting >>> franka_teleop_ros2
+Starting >>> integration_launch_testing
+Finished <<< integration_launch_testing [1.78s]
+Finished <<< franka_teleop_ros2 [2.26s]
+Finished <<< franka_description [4.65s]
+Finished <<< franka_msgs [28.6s]
+Starting >>> franka_hardware
+Starting >>> franka_gripper
+Finished <<< franka_gripper [19.8s]
+Finished <<< franka_hardware [35.0s]
+Starting >>> franka_semantic_components
+Starting >>> franka_ign_ros2_control
+Starting >>> franka_fr3_moveit_config
+Finished <<< franka_fr3_moveit_config [1.24s]
+Finished <<< franka_semantic_components [15.0s]
+Starting >>> franka_robot_state_broadcaster
+Starting >>> franka_example_controllers
+--- stderr: franka_example_controllers
+CMake Error at CMakeLists.txt:25 (find_package):
+  By not providing "Findpinocchio.cmake" in CMAKE_MODULE_PATH this project
+  has asked CMake to find a package configuration file provided by
+  "pinocchio", but CMake did not find one.
+
+  Could not find a package configuration file provided by "pinocchio" with
+  any of the following names:
+
+    pinocchioConfig.cmake
+    pinocchio-config.cmake
+
+  Add the installation prefix of "pinocchio" to CMAKE_PREFIX_PATH or set
+  "pinocchio_DIR" to a directory containing one of the above files.  If
+  "pinocchio" provides a separate development package or SDK, be sure it has
+  been installed.
+
+
+---
+Failed   <<< franka_example_controllers [4.00s, exited with code 1]
+Aborted  <<< franka_ign_ros2_control [32.4s]
+Aborted  <<< franka_robot_state_broadcaster [22.4s]
+
+Summary: 8 packages finished [1min 41s]
+  1 package failed: franka_example_controllers
+  2 packages aborted: franka_ign_ros2_control franka_robot_state_broadcaster
+  1 package had stderr output: franka_example_controllers
+  3 packages not processed

@@ -1,0 +1,10 @@
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp/CMakeFiles/uninstall.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp/CMakeFiles/falcon_ros2_cpp_uninstall.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp/CMakeFiles/falcon_publisher.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp/CMakeFiles/test.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp/CMakeFiles/edit_cache.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp/CMakeFiles/rebuild_cache.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp/CMakeFiles/list_install_components.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp/CMakeFiles/install.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp/CMakeFiles/install/local.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp/CMakeFiles/install/strip.dir
