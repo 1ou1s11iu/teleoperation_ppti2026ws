@@ -1,0 +1,9 @@
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/dual_franka_gazebo/CMakeFiles/uninstall.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/dual_franka_gazebo/CMakeFiles/dual_franka_gazebo_uninstall.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/dual_franka_gazebo/CMakeFiles/test.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/dual_franka_gazebo/CMakeFiles/edit_cache.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/dual_franka_gazebo/CMakeFiles/rebuild_cache.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/dual_franka_gazebo/CMakeFiles/list_install_components.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/dual_franka_gazebo/CMakeFiles/install.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/dual_franka_gazebo/CMakeFiles/install/local.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/dual_franka_gazebo/CMakeFiles/install/strip.dir

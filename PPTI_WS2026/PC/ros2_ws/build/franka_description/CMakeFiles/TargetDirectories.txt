@@ -1,0 +1,9 @@
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_description/CMakeFiles/uninstall.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_description/CMakeFiles/franka_description_uninstall.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_description/CMakeFiles/test.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_description/CMakeFiles/edit_cache.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_description/CMakeFiles/rebuild_cache.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_description/CMakeFiles/list_install_components.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_description/CMakeFiles/install.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_description/CMakeFiles/install/local.dir
+/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_description/CMakeFiles/install/strip.dir

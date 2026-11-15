@@ -1,0 +1,80 @@
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+-- Found rclcpp: 28.1.22 (/opt/ros/jazzy/share/rclcpp/cmake)
+-- Found rosidl_generator_c: 4.6.9 (/opt/ros/jazzy/share/rosidl_generator_c/cmake)
+-- Found rosidl_generator_cpp: 4.6.9 (/opt/ros/jazzy/share/rosidl_generator_cpp/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rmw_implementation_cmake: 7.3.4 (/opt/ros/jazzy/share/rmw_implementation_cmake/cmake)
+-- Found rmw_fastrtps_cpp: 8.4.4 (/opt/ros/jazzy/share/rmw_fastrtps_cpp/cmake)
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found version "3.0.13")  
+-- Found FastRTPS: /opt/ros/jazzy/include (Required is at least version "2.13") 
+-- Using RMW implementation 'rmw_fastrtps_cpp' as default
+-- Found std_msgs: 5.3.8 (/opt/ros/jazzy/share/std_msgs/cmake)
+-- Found geometry_msgs: 5.3.8 (/opt/ros/jazzy/share/geometry_msgs/cmake)
+-- Found sensor_msgs: 5.3.8 (/opt/ros/jazzy/share/sensor_msgs/cmake)
+-- Found controller_interface: 4.48.1 (/opt/ros/jazzy/share/controller_interface/cmake)
+-- Found Boost: /usr/lib/x86_64-linux-gnu/cmake/Boost-1.83.0/BoostConfig.cmake (found version "1.83.0")  
+-- Configuring done (3.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/build/franka_teleop_ros2
+[ 50%] [32mBuilding CXX object CMakeFiles/leader_falcon_node.dir/src/leader_falcon.cpp.o[0m
+[ 50%] [32mBuilding CXX object CMakeFiles/franka_teleop_ros2_controllers.dir/src/falcon_joint_impedance_controller.cpp.o[0m
+[ 75%] [32m[1mLinking CXX executable leader_falcon_node[0m
+[ 75%] Built target leader_falcon_node
+[100%] [32m[1mLinking CXX shared library libfranka_teleop_ros2_controllers.so[0m
+[100%] Built target franka_teleop_ros2_controllers
+-- Install configuration: ""
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/franka_teleop_controllers.xml
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/lib/franka_teleop_ros2/leader_falcon_node
+-- Set non-toolchain portion of runtime path of "/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/lib/franka_teleop_ros2/leader_falcon_node" to ""
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/lib/libfranka_teleop_ros2_controllers.so
+-- Set non-toolchain portion of runtime path of "/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/lib/libfranka_teleop_ros2_controllers.so" to ""
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/include
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/include/franka_teleop_ros2
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/include/franka_teleop_ros2/adaptive_impedance_controller.hpp
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/include/franka_teleop_ros2/falcon_joint_impedance_controller.hpp
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/launch
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/launch/__pycache__
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/launch/__pycache__/teleop_gazebo.launch.cpython-310.pyc
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/launch/teleop_gazebo.launch.py
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/config
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/config/adaptive_impedance_controller.yaml
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/config/falcon_joint_impedance_controller.yaml
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/config/panda_left_falcon_controller.yaml
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/config/forward_controller.yaml
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/config/joint_trajectory_controller.yaml
+-- Up-to-date: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/franka_teleop_controllers.xml
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/environment/library_path.sh
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/environment/library_path.dsv
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/ament_index/resource_index/package_run_dependencies/franka_teleop_ros2
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/ament_index/resource_index/parent_prefix_path/franka_teleop_ros2
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/environment/ament_prefix_path.sh
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/environment/ament_prefix_path.dsv
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/environment/path.sh
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/environment/path.dsv
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/local_setup.bash
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/local_setup.sh
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/local_setup.zsh
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/local_setup.dsv
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/package.dsv
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/ament_index/resource_index/packages/franka_teleop_ros2
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/ament_index/resource_index/controller_interface__pluginlib__plugin/franka_teleop_ros2
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/cmake/ament_cmake_export_libraries-extras.cmake
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/cmake/franka_teleop_ros2Config.cmake
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/cmake/franka_teleop_ros2Config-version.cmake
+-- Installing: /home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/PC/ros2_ws/install/franka_teleop_ros2/share/franka_teleop_ros2/package.xml

@@ -1,0 +1,79 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-9bc5ec518fab29ca2b1b.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.15"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "falcon_ros2_cpp",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "falcon_publisher::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-falcon_publisher-8bb8d31b8f90ef8c8064.json",
+					"name" : "falcon_publisher",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "falcon_ros2_cpp_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-falcon_ros2_cpp_uninstall-c2c89b75c33a4e54af13.json",
+					"name" : "falcon_ros2_cpp_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-89def05180dfeb9d660f.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/build/falcon_ros2_cpp",
+		"source" : "/home/par1adux/Downloads/Teleoperation_with_robot_arm/PPTI_WS2025/RaspberryPi/falcon_ws/src/falcon_ros2_cpp"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 6
+	}
+}

@@ -1,0 +1,11 @@
+forward_command_controller:
+  ros__parameters:
+    joints:
+      - panda_left_joint1
+      - panda_left_joint2
+      - panda_left_joint3
+      - panda_left_joint4
+      - panda_left_joint5
+      - panda_left_joint6
+      - panda_left_joint7
+    interface_name: position
