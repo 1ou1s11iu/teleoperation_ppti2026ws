@@ -1,0 +1,9 @@
+<library path="falcon_joint_impedance_controller">
+  <class name="franka_teleop_ros2/FalconJointImpedanceController" 
+         type="franka_teleop_ros2::FalconJointImpedanceController" 
+         base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Falcon Joint Impedance Controller
+    </description>
+  </class>
+</library>

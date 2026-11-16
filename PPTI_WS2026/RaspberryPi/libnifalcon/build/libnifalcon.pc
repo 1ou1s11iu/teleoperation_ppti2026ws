@@ -1,9 +1,0 @@
-libdir=/usr/local/lib
-includedir=/usr/local/include
-
-Name: libnifalcon
-Description: libnifalcon: Open Source Driver for the Novint Falcon Haptic Controller
-Requires: libusb-1.0 
-Version: 1.0.2
-Libs: -L${libdir} -llibnifalcon  -lnifalcon_comm_libusb 
-Cflags: -I${includedir} 
