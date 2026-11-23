@@ -17,7 +17,6 @@ install(DIRECTORY
 
 # Install Python starter scripts as executables (runnable via `ros2 run ppti_teleop <script>`)
 install(PROGRAMS
-  scripts/mock_falcon.py
   scripts/teleop_controller.py
   DESTINATION lib/${PROJECT_NAME}
 )
