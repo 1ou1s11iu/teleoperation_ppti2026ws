@@ -126,6 +126,7 @@ cd ~/Downloads/chai3d*/chai3d*/bin/lin-x86_64
 
 
 **RUN the following**
+
   • Terminal 1 — Gazebo + Franka FR3 with effort_controller:        
   ```bash                                                                                             
     cd ~/Downloads/Teleoperation*/PPTI*/PC/ros2_ws                                                                                                               
