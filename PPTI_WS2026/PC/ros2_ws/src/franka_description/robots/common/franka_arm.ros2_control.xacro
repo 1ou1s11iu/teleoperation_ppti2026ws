@@ -104,7 +104,7 @@
     <xacro:if value="${gazebo}">
       <gazebo>
         <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-          <parameters>$(find dual_franka_gazebo)/config/joint_trajectory_controller.yaml</parameters>
+          <parameters>$(find ppti_teleop)/config/controllers.yaml</parameters>
         </plugin>
       </gazebo>
     </xacro:if>

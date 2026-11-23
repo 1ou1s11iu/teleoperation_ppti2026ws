@@ -13,7 +13,6 @@ class ControllerLoader(Node):
         
         self.get_logger().info('启动 forward_command_controller')
         
-        # 直接调用 spawner 命令
         cmd = [
             'ros2', 'run', 'controller_manager', 'spawner',
             'forward_command_controller',

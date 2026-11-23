@@ -9,9 +9,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, PushRosNamespace
 
 def modify_urdf_for_effort_control(urdf_string, namespace):
-    """修改URDF，添加effort控制接口并配置controller_manager"""
     
-    # 1. 添加robot_param配置
     pattern1 = r'(<plugin filename="[^"]*ros2_control-system[^"]*"[^>]*>)\s*(<parameters>[^<]*</parameters>)'
     def replacement1(match):
         plugin_tag = match.group(1)
@@ -22,17 +20,14 @@ def modify_urdf_for_effort_control(urdf_string, namespace):
     
     urdf_string = re.sub(pattern1, replacement1, urdf_string)
     
-    # 2. 为每个关节添加effort接口
-    # 找到所有<joint name="fr3_jointX">并在其<command_interface>中添加effort
+
     joint_pattern = r'(<joint name="fr3_joint[1-7]">.*?)(</joint>)'
     
     def add_effort_interface(match):
         joint_content = match.group(1)
         joint_end = match.group(2)
         
-        # 检查是否已有effort接口
         if 'command_interface name="effort"' not in joint_content:
-            # 在最后一个command_interface后添加effort
             if '<command_interface name="velocity"/>' in joint_content:
                 joint_content = joint_content.replace(
                     '<command_interface name="velocity"/>',
@@ -47,7 +42,6 @@ def modify_urdf_for_effort_control(urdf_string, namespace):
 
 def generate_launch_description():
     
-    # 获取路径
     franka_description_dir = get_package_share_directory('franka_description')
     franka_teleop_dir = get_package_share_directory('franka_teleop_ros2')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')

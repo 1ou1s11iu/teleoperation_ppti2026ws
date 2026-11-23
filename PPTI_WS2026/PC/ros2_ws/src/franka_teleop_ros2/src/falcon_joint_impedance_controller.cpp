@@ -126,36 +126,28 @@ controller_interface::return_type FalconJointImpedanceController::update(
     vel_cmd = velocity_command_;
   }
   
-  // 更新目标位置（前3个关节）
   q_d_(0) += vel_cmd[0] * workspace_scale_ * period.seconds();
   q_d_(1) += vel_cmd[1] * workspace_scale_ * period.seconds();
   q_d_(2) += vel_cmd[2] * workspace_scale_ * period.seconds();
   
-  // 阻抗控制
   const double kAlpha = 0.99;
   dq_filtered_ = (1 - kAlpha) * dq_filtered_ + kAlpha * dq_;
   
   Vector7d tau_d = k_gains_.cwiseProduct(q_d_ - q_) + d_gains_.cwiseProduct(-dq_filtered_);
   
-  // 发送力矩命令
   for (int i = 0; i < num_joints; ++i) {
     command_interfaces_[i].set_value(tau_d(i));
   }
   
-  // 力反馈：使用关节误差的前3维作为反馈力
-  // 简化版：直接用位置误差 * 刚度作为反馈力
   auto feedback_msg = std_msgs::msg::Float64MultiArray();
   feedback_msg.data.resize(3);
   
-  // 将关节空间误差映射到笛卡尔空间（简化版）
-  // 使用前3个关节的力矩作为反馈，缩放到合理范围
-  double force_scale = 0.5;  // 力反馈缩放系数
+  double force_scale = 0.5;
   feedback_msg.data[0] = -tau_d(0) * force_scale;
   feedback_msg.data[1] = -tau_d(1) * force_scale;
   feedback_msg.data[2] = -tau_d(2) * force_scale;
   
-  // 限制反馈力幅度（防止过大）
-  double max_force = 3.0;  // 最大3N
+  double max_force = 3.0;
   for (int i = 0; i < 3; ++i) {
     if (std::abs(feedback_msg.data[i]) > max_force) {
       feedback_msg.data[i] = std::copysign(max_force, feedback_msg.data[i]);

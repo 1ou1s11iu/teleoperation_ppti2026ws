@@ -9,7 +9,6 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, PushRosNamespace
 
 def modify_urdf_plugin(urdf_string, namespace):
-    """修改URDF中的gz_ros2_control插件，添加robot_param_node"""
     pattern = r'(<plugin filename="[^"]*ros2_control-system[^"]*"[^>]*>)\s*(<parameters>[^<]*</parameters>)'
     
     def replacement(match):
@@ -24,20 +23,16 @@ def modify_urdf_plugin(urdf_string, namespace):
 
 def generate_launch_description():
     
-    # 获取路径
     franka_description_dir = get_package_share_directory('franka_description')
     franka_teleop_dir = get_package_share_directory('franka_teleop_ros2')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     
-    # 设置Gazebo资源路径
     os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(franka_description_dir)
     
-    # 生成xacro文件路径
     franka_xacro_file = os.path.join(
         franka_description_dir, 'robots', 'fr3', 'fr3.urdf.xacro'
     )
     
-    # 生成机械臂URDF
     robot_description_raw = xacro.process_file(
         franka_xacro_file,
         mappings={
@@ -51,7 +46,6 @@ def generate_launch_description():
     
     robot_description = modify_urdf_plugin(robot_description_raw, 'panda_left')
     
-    # 桌子SDF
     table_sdf = """<?xml version="1.0" ?>
 <sdf version="1.8">
     <model name="table">
@@ -90,7 +84,6 @@ def generate_launch_description():
                 </material>
             </visual>
             
-            <!-- 4个桌腿 -->
             <collision name="leg1">
                 <pose>0.35 0.65 0.2 0 0 0</pose>
                 <geometry>
@@ -162,7 +155,6 @@ def generate_launch_description():
     </model>
 </sdf>"""
     
-    # 启动Gazebo
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')
@@ -170,7 +162,6 @@ def generate_launch_description():
         launch_arguments={'gz_args': 'empty.sdf -r'}.items(),
     )
     
-    # 机械臂组
     arm_group = GroupAction([
         PushRosNamespace('panda_left'),
         
@@ -193,7 +184,6 @@ def generate_launch_description():
         ),
     ])
     
-    # Spawn桌子
     spawn_table = TimerAction(
         period=1.0,
         actions=[
@@ -212,7 +202,6 @@ def generate_launch_description():
         ]
     )
     
-    # Spawn机械臂
     spawn_arm = TimerAction(
         period=2.0,
         actions=[
@@ -232,7 +221,6 @@ def generate_launch_description():
         ]
     )
     
-    # 加载控制器
     load_joint_state_broadcaster = TimerAction(
         period=4.0,
         actions=[
@@ -260,7 +248,6 @@ def generate_launch_description():
         ]
     )
     
-    # Falcon节点
     falcon_node = TimerAction(
         period=7.0,
         actions=[

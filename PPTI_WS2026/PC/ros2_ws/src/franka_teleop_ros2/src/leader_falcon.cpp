@@ -2,6 +2,7 @@
 #include <std_msgs/msg/float64_multi_array.hpp>
 #include <falcon/core/FalconDevice.h>
 #include <falcon/firmware/FalconFirmwareNovintSDK.h>
+#include <falcon/util/FalconFirmwareBinaryNvent.h>
 #include <falcon/kinematic/FalconKinematicStamper.h>
 #include <chrono>
 
@@ -26,16 +27,13 @@ public:
       return;
     }
     
-    // 设置运动学模型
     falcon_.setFalconKinematic<libnifalcon::FalconKinematicStamper>();
     
-    // 校准Falcon（归位）
     if (!homingFalcon()) {
       RCLCPP_ERROR(get_logger(), "Failed to home Falcon device");
       return;
     }
     
-    // 读取初始位置
     last_position_ = falcon_.getPosition();
     
     RCLCPP_INFO(get_logger(), "Initial position: [%.3f, %.3f, %.3f]", 
@@ -96,7 +94,10 @@ private:
     // Load firmware
     RCLCPP_INFO(get_logger(), "Loading firmware...");
     for (int i = 0; i < 10; ++i) {
-      if (falcon_.getFalconFirmware()->loadFirmware()) {
+      if (falcon_.getFalconFirmware()->loadFirmware(
+              true,
+              libnifalcon::NOVINT_FALCON_NVENT_FIRMWARE_SIZE,
+              const_cast<uint8_t*>(libnifalcon::NOVINT_FALCON_NVENT_FIRMWARE))) {
         RCLCPP_INFO(get_logger(), "Firmware loaded successfully!");
         return true;
       }
@@ -118,14 +119,12 @@ private:
     while (!homed && homing_attempts < max_attempts) {
       falcon_.runIOLoop();
       
-      // 检查是否已归位
       if (falcon_.getFalconFirmware()->isHomed()) {
         homed = true;
         RCLCPP_INFO(get_logger(), "Falcon homed successfully!");
         break;
       }
       
-      // 每100次打印一次进度
       if (homing_attempts % 100 == 0) {
         RCLCPP_INFO(get_logger(), "Homing... please keep moving the Falcon (%d/%d)", 
                     homing_attempts, max_attempts);
@@ -137,10 +136,8 @@ private:
     
     if (!homed) {
       RCLCPP_WARN(get_logger(), "Homing timeout, but continuing anyway...");
-      // 继续运行，因为有些版本的固件可能不需要显式归位
     }
     
-    // 稳定通信
     for (int i = 0; i < 100; ++i) {
       falcon_.runIOLoop();
     }
@@ -157,7 +154,6 @@ private:
     // Get current position
     auto position = falcon_.getPosition();
     
-    // Debug output (每秒一次)
     static int counter = 0;
     if (++counter % 1000 == 0) {
       RCLCPP_INFO(get_logger(), "Position: [%.4f, %.4f, %.4f]", 

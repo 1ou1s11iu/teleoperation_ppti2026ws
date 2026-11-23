@@ -9,9 +9,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, PushRosNamespace
 
 def modify_urdf_plugin(urdf_string, namespace):
-    """修改URDF中的gz_ros2_control插件，添加robot_param_node"""
     
-    # 找到插件配置并添加robot_param_node
     pattern = r'(<plugin filename="franka_ign_ros2_control-system"[^>]*>)\s*(<parameters>[^<]*</parameters>)'
     
     def replacement(match):
@@ -27,19 +25,15 @@ def modify_urdf_plugin(urdf_string, namespace):
 
 def generate_launch_description():
     
-    # 获取路径
     franka_description_dir = get_package_share_directory('franka_description')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     
-    # 设置Gazebo资源路径
     os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(franka_description_dir)
     
-    # 生成xacro文件路径
     franka_xacro_file = os.path.join(
         franka_description_dir, 'robots', 'fr3', 'fr3.urdf.xacro'
     )
     
-    # 生成左臂URDF并修改（在y=0.85位置，朝左）
     robot_description_left_raw = xacro.process_file(
         franka_xacro_file,
         mappings={
@@ -53,13 +47,11 @@ def generate_launch_description():
     
     robot_description_left = modify_urdf_plugin(robot_description_left_raw, 'panda_left')
     
-    # 桌子的SDF模型
     table_sdf = """<?xml version="1.0" ?>
 <sdf version="1.8">
     <model name="table">
         <static>true</static>
         <link name="link">
-            <!-- 桌面 -->
             <collision name="surface">
                 <pose>0 0 0.4 0 0 0</pose>
                 <geometry>
@@ -82,7 +74,6 @@ def generate_launch_description():
                 </material>
             </visual>
             
-            <!-- 桌腿 (4条) -->
             <collision name="leg1">
                 <pose>0.35 0.65 0.2 0 0 0</pose>
                 <geometry>
@@ -154,7 +145,6 @@ def generate_launch_description():
     </model>
 </sdf>"""
     
-    # 启动Gazebo
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')
@@ -162,7 +152,6 @@ def generate_launch_description():
         launch_arguments={'gz_args': 'empty.sdf -r'}.items(),
     )
     
-    # 左臂组（在y=0.85，朝左）
     left_arm_group = GroupAction([
         PushRosNamespace('panda_left'),
         
@@ -185,7 +174,6 @@ def generate_launch_description():
         ),
     ])
     
-    # Spawn桌子
     spawn_table = TimerAction(
         period=1.0,
         actions=[
@@ -204,7 +192,6 @@ def generate_launch_description():
         ]
     )
     
-    # Spawn左臂 - 在y=0.85，朝左
     spawn_left = TimerAction(
         period=2.0,
         actions=[
@@ -216,7 +203,7 @@ def generate_launch_description():
                     '-x', '0.0',
                     '-y', '0.85',
                     '-z', '0.0',
-                    '-Y', '-1.5708',  # 旋转-90度朝左（-π/2弧度）
+                    '-Y', '-1.5708',
                     '-string', robot_description_left
                 ],
                 output='screen',
@@ -224,7 +211,6 @@ def generate_launch_description():
         ]
     )
     
-    # 🔥 新增：加载joint_state_broadcaster控制器（spawn后3秒）
     load_joint_state_broadcaster = TimerAction(
         period=3.0,
         actions=[
@@ -236,7 +222,6 @@ def generate_launch_description():
         ]
     )
     
-    # 🔥 新增：加载示例控制器（spawn后4秒）
     load_joint_impedance_controller = TimerAction(
         period=4.0,
         actions=[
@@ -248,7 +233,6 @@ def generate_launch_description():
         ]
     )
     
-    # 🔥 新增：RViz可视化（可选）
     rviz_file = os.path.join(franka_description_dir, 'rviz', 'visualize_franka.rviz')
     rviz = Node(
         package='rviz2',
@@ -264,7 +248,7 @@ def generate_launch_description():
         left_arm_group,
         spawn_table,
         spawn_left,
-        load_joint_state_broadcaster,  # 🔥 新增
-        load_joint_impedance_controller,  # 🔥 新增
-        rviz,  # 🔥 新增
+        load_joint_state_broadcaster,
+        load_joint_impedance_controller,
+        rviz,
     ])

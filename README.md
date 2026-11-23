@@ -103,5 +103,4 @@ flowchart LR
 
 ## 3. Quick Guides
 
-* **[`how_to_run.md`](how_to_run.md)**: Minimal, copy-paste-ready commands to build and run the Falcon + Franka Gazebo simulation inside the `ros2_jazzy` Distrobox container.
-* **[`how_to_simulate_falcon.md`](how_to_simulate_falcon.md)**: Step-by-step instructions to create a simulated (`mock_falcon.py`) node so you can test and develop with Gazebo at home without the physical Falcon hardware.
+* **[`how_to_run.md`](how_to_run.md)**: Minimal, copy-paste-ready commands to build and run the Falcon + Franka Gazebo simulation inside the `ros2_jazzy` Distrobox container or on local Ubuntu 24.04.

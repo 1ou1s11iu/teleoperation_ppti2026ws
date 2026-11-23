@@ -60,7 +60,6 @@
             </link>
         </model>
 
-        <!-- 桌子 -->
         <model name="table">
             <static>true</static>
             <pose>0 0 0 0 0 0</pose>

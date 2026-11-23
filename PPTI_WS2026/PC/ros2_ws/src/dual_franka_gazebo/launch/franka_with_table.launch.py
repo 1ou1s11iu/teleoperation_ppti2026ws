@@ -9,7 +9,6 @@ def generate_launch_description():
     
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     
-    # 桌子SDF（高度0.5m）
     table_sdf = """<?xml version="1.0" ?>
 <sdf version="1.8">
     <model name="table">
@@ -69,7 +68,6 @@ def generate_launch_description():
     </model>
 </sdf>"""
     
-    # 方块SDF（在桌子中间，z=0.6，尺寸10x10x10cm）
     box_sdf = """<?xml version="1.0" ?>
 <sdf version="1.8">
     <model name="obstacle_box">
@@ -103,7 +101,6 @@ def generate_launch_description():
     </model>
 </sdf>"""
     
-    # 启动官方Gazebo
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             os.path.join(
@@ -114,7 +111,6 @@ def generate_launch_description():
         ])
     )
     
-    # Spawn桌子
     spawn_table = TimerAction(
         period=3.0,
         actions=[
@@ -133,7 +129,6 @@ def generate_launch_description():
         ]
     )
     
-    # Spawn方块
     spawn_box = TimerAction(
         period=3.5,
         actions=[
@@ -152,7 +147,6 @@ def generate_launch_description():
         ]
     )
     
-    # 加载Falcon控制器（不激活）
     load_falcon = TimerAction(
         period=5.0,
         actions=[
@@ -165,7 +159,6 @@ def generate_launch_description():
         ]
     )
     
-    # 配置Falcon控制器
     configure_falcon = TimerAction(
         period=6.0,
         actions=[
@@ -179,7 +172,6 @@ def generate_launch_description():
         ]
     )
     
-    # 原子切换控制器
     switch_controllers = TimerAction(
         period=7.0,
         actions=[
@@ -193,7 +185,6 @@ def generate_launch_description():
         ]
     )
     
-    # Falcon节点
     falcon_node = TimerAction(
         period=8.0,
         actions=[

@@ -10,7 +10,6 @@ class FalconControl(Node):
         
         self.positions = [0.0, -0.785398, 0.0, -2.356194, 0.0, 1.570796, 0.785398]
         
-        # 直接发送到 Gazebo 关节命令话题（不需要桥接）
         self.pubs = [
             self.create_publisher(Float64, f'/world/empty/model/panda_left/joint/panda_left_joint{i+1}/cmd_pos', 10)
             for i in range(7)

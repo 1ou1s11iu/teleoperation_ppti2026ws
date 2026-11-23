@@ -2,17 +2,14 @@
 <sdf version="1.6">
   <world name="dual_franka_world">
     
-    <!-- 光照 -->
     <include>
       <uri>model://sun</uri>
     </include>
     
-    <!-- 地面 -->
     <include>
       <uri>model://ground_plane</uri>
     </include>
     
-    <!-- 中间的桌子 -->
     <model name="table">
       <static>true</static>
       <pose>0 0 0 0 0 0</pose>
@@ -35,7 +32,6 @@
             <diffuse>0.8 0.8 0.8 1</diffuse>
           </material>
         </visual>
-        <!-- 桌腿 -->
         <collision name="leg1">
           <pose>0.65 0.45 -0.4 0 0 0</pose>
           <geometry>
@@ -54,7 +50,6 @@
             </cylinder>
           </geometry>
         </visual>
-        <!-- 其他三条桌腿类似... -->
       </link>
     </model>
     

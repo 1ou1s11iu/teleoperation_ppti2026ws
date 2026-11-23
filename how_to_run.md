@@ -21,6 +21,7 @@ All commands below are kept short so they can be copied and pasted cleanly witho
   distrobox enter ros2_jazzy
   conda deactivate
   ```
+  *(Note: If you run this inside VS Code's Snap terminal and it says `no such container "ros2_jazzy"`, run `XDG_DATA_HOME=$HOME/.local/share distrobox enter ros2_jazzy` or use the normal Ubuntu Terminal app.)*
 
 ---
 
@@ -123,3 +124,20 @@ cd ~/Downloads/chai3d*/chai3d*/bin/lin-x86_64
 ./01-mydevice
 ```
 *(Push the Falcon grip all the way in and pull it out until the LED turns green to calibrate).*
+
+---
+
+## 5. Important Tips & Why They Matter
+
+* **VS Code Snap Terminal (`no such container "ros2_jazzy"`):**
+  * **Why:** VS Code installed via Snap overrides `XDG_DATA_HOME` to `~/snap/code/...`, causing Podman/Distrobox to look in an empty folder instead of `~/.local/share/containers/storage` where your container lives.
+  * **Fix:** Either use the standard Ubuntu Terminal app, or run:
+    ```bash
+    XDG_DATA_HOME=$HOME/.local/share distrobox enter ros2_jazzy
+    ```
+* **Always Deactivate Conda (`conda deactivate`):**
+  * **Why:** When Conda's `(base)` environment is active, CMake and `colcon` pick up Miniconda's `python3` instead of `/usr/bin/python3`, causing missing ROS 2 package errors like `ModuleNotFoundError: No module named 'catkin_pkg'`.
+* **When You Need to Re-run Step 2 (`colcon build`) vs. Skip Step 1:**
+  * **Why:** `apt` packages and `libnifalcon` (Step 1) are installed system-wide inside `/opt/ros/jazzy` and `/usr/local/lib`, so you do **not** need to repeat them. However, `colcon` hardcodes absolute paths into `install/setup.sh`, so if you ever **rename or move** the repository folder, you must re-run Step 2 once (`rm -rf build install log && colcon build --symlink-install`) to regenerate valid paths.
+* **Re-granting USB Permissions (`sudo chmod -R a+rw /dev/bus/usb`):**
+  * **Why:** Linux resets raw USB device node permissions whenever you unplug the Falcon or reboot. Running this once after plugging in lets ROS 2 nodes access the Falcon without needing `sudo`.

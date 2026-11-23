@@ -9,15 +9,12 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, PushRosNamespace
 
 def modify_urdf_plugin(urdf_string, namespace):
-    """修改URDF中的gz_ros2_control插件"""
     
-    # 1. 增加增益到 500
     urdf_string = urdf_string.replace(
         '<position_proportional_gain>0.1</position_proportional_gain>',
         '<position_proportional_gain>500</position_proportional_gain>'
     )
     
-    # 2. 修改插件配置
     pattern = r'(<plugin filename="franka_ign_ros2_control-system"[^>]*>)\s*(<parameters>[^<]*</parameters>)'
     
     def replacement(match):
@@ -33,19 +30,15 @@ def modify_urdf_plugin(urdf_string, namespace):
 
 def generate_launch_description():
     
-    # 获取路径
     franka_description_dir = get_package_share_directory('franka_description')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     
-    # 设置Gazebo资源路径
     os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(franka_description_dir)
     
-    # 生成xacro文件路径
     franka_xacro_file = os.path.join(
         franka_description_dir, 'robots', 'fr3', 'fr3.urdf.xacro'
     )
     
-    # 生成左臂URDF并修改
     robot_description_left_raw = xacro.process_file(
         franka_xacro_file,
         mappings={
@@ -59,7 +52,6 @@ def generate_launch_description():
     
     robot_description_left = modify_urdf_plugin(robot_description_left_raw, 'panda_left')
     
-    # 桌子的SDF模型
     table_sdf = """<?xml version="1.0" ?>
 <sdf version="1.8">
     <model name="table">
@@ -81,7 +73,6 @@ def generate_launch_description():
     </model>
 </sdf>"""
     
-    # 启动Gazebo
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')
@@ -89,7 +80,6 @@ def generate_launch_description():
         launch_arguments={'gz_args': 'empty.sdf -r'}.items(),
     )
     
-    # 左臂组
     left_arm_group = GroupAction([
         PushRosNamespace('panda_left'),
         Node(
@@ -101,7 +91,6 @@ def generate_launch_description():
         ),
     ])
     
-    # Spawn桌子
     spawn_table = TimerAction(
         period=1.0,
         actions=[
@@ -114,7 +103,6 @@ def generate_launch_description():
         ]
     )
     
-    # Spawn左臂
     spawn_left = TimerAction(
         period=2.0,
         actions=[
@@ -127,7 +115,6 @@ def generate_launch_description():
         ]
     )
     
-    # 启动 ROS2-Gazebo 桥接（7个关节）
     bridge = TimerAction(
         period=3.5,
         actions=[
@@ -147,7 +134,6 @@ def generate_launch_description():
         ]
     )
     
-    # Falcon 控制
     falcon_control = TimerAction(
         period=4.0,
         actions=[

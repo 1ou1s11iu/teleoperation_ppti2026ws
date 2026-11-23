@@ -9,19 +9,15 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     
-    # 获取路径
     franka_description_dir = get_package_share_directory('franka_description')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     
-    # 设置Gazebo资源路径
     os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(franka_description_dir)
     
-    # 生成xacro文件路径
     franka_xacro_file = os.path.join(
         franka_description_dir, 'robots', 'fr3', 'fr3.urdf.xacro'
     )
     
-    # 生成机器人URDF
     robot_description = xacro.process_file(
         franka_xacro_file,
         mappings={
@@ -33,7 +29,6 @@ def generate_launch_description():
         }
     ).toxml()
     
-    # 桌子的SDF模型
     table_sdf = """<?xml version="1.0" ?>
 <sdf version="1.8">
     <model name="table">
@@ -63,7 +58,6 @@ def generate_launch_description():
     </model>
 </sdf>"""
     
-    # 启动Gazebo
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')
@@ -71,7 +65,6 @@ def generate_launch_description():
         launch_arguments={'gz_args': 'empty.sdf -r'}.items(),
     )
     
-    # 机器人状态发布器
     robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
@@ -80,7 +73,6 @@ def generate_launch_description():
         parameters=[{'robot_description': robot_description}]
     )
     
-    # 关节状态发布器
     joint_state_publisher = Node(
         package='joint_state_publisher',
         executable='joint_state_publisher',
@@ -91,7 +83,6 @@ def generate_launch_description():
         }],
     )
     
-    # Spawn桌子
     spawn_table = TimerAction(
         period=1.0,
         actions=[
@@ -104,7 +95,6 @@ def generate_launch_description():
         ]
     )
     
-    # Spawn机器人
     spawn_robot = TimerAction(
         period=2.0,
         actions=[
@@ -117,7 +107,6 @@ def generate_launch_description():
         ]
     )
     
-    # 加载关节状态广播器
     load_joint_state_broadcaster = TimerAction(
         period=4.0,
         actions=[
@@ -129,7 +118,6 @@ def generate_launch_description():
         ]
     )
     
-    # 加载位置控制器
     load_position_controller = TimerAction(
         period=6.0,
         actions=[
@@ -141,7 +129,6 @@ def generate_launch_description():
         ]
     )
     
-    # Falcon遥操作节点
     falcon_teleop = TimerAction(
         period=8.0,
         actions=[

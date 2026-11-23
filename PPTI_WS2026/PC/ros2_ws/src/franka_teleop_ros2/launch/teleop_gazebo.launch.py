@@ -9,14 +9,12 @@ from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
     
-    # 获取配置文件路径
     config_file = os.path.join(
         get_package_share_directory('franka_teleop_ros2'),
         'config',
         'falcon_joint_impedance_controller.yaml'
     )
     
-    # 1. 启动Gazebo
     gazebo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             PathJoinSubstitution([
@@ -27,7 +25,6 @@ def generate_launch_description():
         ])
     )
     
-    # 2. 加载配置参数
     load_params = TimerAction(
         period=2.0,
         actions=[
@@ -40,7 +37,6 @@ def generate_launch_description():
         ]
     )
     
-    # 3. 加载 falcon controller
     load_falcon_controller = TimerAction(
         period=3.0,
         actions=[
@@ -56,7 +52,6 @@ def generate_launch_description():
         ]
     )
     
-    # 4. 切换 controller
     switch_controller = TimerAction(
         period=5.0,
         actions=[
@@ -72,7 +67,6 @@ def generate_launch_description():
         ]
     )
     
-    # 5. 启动 Falcon leader node
     leader_node = TimerAction(
         period=7.0,
         actions=[

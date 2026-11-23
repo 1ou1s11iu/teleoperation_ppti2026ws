@@ -5,13 +5,11 @@
 class DualLeaderFalconNode : public rclcpp::Node {
 public:
   DualLeaderFalconNode() : Node("dual_leader_falcon_node") {
-    // 声明参数
     declare_parameter<std::string>("arm_namespace", "left_arm");
     declare_parameter<std::string>("falcon_topic", "/falcon1/position");
     declare_parameter<std::string>("controller_name", "left_falcon_controller");
     declare_parameter<double>("workspace_scale", 4.0);
     
-    // 获取参数
     arm_namespace_ = get_parameter("arm_namespace").as_string();
     falcon_topic_ = get_parameter("falcon_topic").as_string();
     controller_name_ = get_parameter("controller_name").as_string();
@@ -20,17 +18,14 @@ public:
     RCLCPP_INFO(get_logger(), "Initializing Falcon Node for %s", arm_namespace_.c_str());
     RCLCPP_INFO(get_logger(), "Subscribing to: %s", falcon_topic_.c_str());
     
-    // 构建完整的topic名称
     std::string command_topic = "/" + arm_namespace_ + "/" + controller_name_ + "/command";
     std::string feedback_topic = "/" + arm_namespace_ + "/" + controller_name_ + "/feedback";
     std::string force_feedback_topic = falcon_topic_;
-    // 将 "/falcon1/position" 改为 "/falcon1/force_feedback"
     size_t pos = force_feedback_topic.find("/position");
     if (pos != std::string::npos) {
       force_feedback_topic.replace(pos, 9, "/force_feedback");
     }
     
-    // 创建发布者和订阅者
     command_pub_ = create_publisher<std_msgs::msg::Float64MultiArray>(command_topic, 10);
     feedback_sub_ = create_subscription<std_msgs::msg::Float64MultiArray>(
         feedback_topic, 10,
@@ -43,7 +38,6 @@ public:
     force_feedback_pub_ = create_publisher<std_msgs::msg::Float64MultiArray>(
         force_feedback_topic, 10);
     
-    // 创建定时器 @1kHz
     timer_ = create_wall_timer(
         std::chrono::milliseconds(1),
         std::bind(&DualLeaderFalconNode::publishForceFeedback, this));
@@ -76,21 +70,18 @@ private:
     
     if (dt < 0.0001) return;
     
-    // 计算速度
     std::array<double, 3> velocity;
     for (int i = 0; i < 3; ++i) {
       velocity[i] = (position[i] - last_position_[i]) / dt * workspace_scale_;
       last_position_[i] = position[i];
     }
     
-    // 发布命令
     auto cmd_msg = std_msgs::msg::Float64MultiArray();
     cmd_msg.data = {velocity[0], velocity[1], velocity[2]};
     command_pub_->publish(cmd_msg);
     
     last_update_time_ = current_time;
     
-    // 每秒打印一次
     static auto last_print = std::chrono::steady_clock::now();
     auto now_steady = std::chrono::steady_clock::now();
     if (std::chrono::duration_cast<std::chrono::seconds>(now_steady - last_print).count() >= 1) {
@@ -116,20 +107,17 @@ private:
     force_feedback_pub_->publish(msg);
   }
   
-  // 参数
   std::string arm_namespace_;
   std::string falcon_topic_;
   std::string controller_name_;
   double workspace_scale_;
   
-  // ROS2 接口
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr command_pub_;
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr force_feedback_pub_;
   rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr falcon_position_sub_;
   rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr feedback_sub_;
   rclcpp::TimerBase::SharedPtr timer_;
   
-  // 状态
   std::array<double, 3> last_position_{0, 0, 0};
   std::array<double, 3> feedback_force_{0, 0, 0};
   rclcpp::Time last_update_time_;
