@@ -123,3 +123,28 @@ cd ~/Downloads/chai3d*/chai3d*/bin/lin-x86_64
 ./01-mydevice
 ```
 *(Push the Falcon grip all the way in and pull it out until the LED turns green to calibrate).*
+
+
+**RUN the following**
+  • Terminal 1 — Gazebo + Franka FR3 with effort_controller:        
+  ```bash                                                                                             
+    cd ~/Downloads/Teleoperation*/PPTI*/PC/ros2_ws                                                                                                               
+    source /opt/ros/jazzy/setup.bash                                                                                                                             
+    source install/setup.bash                                                                                                                                    
+    ros2 launch ppti_teleop teleop_sim.launch.py controller:=effort_controller                                                                                   
+    ```                                                                                                                                          
+  • Terminal 2 — Your New Impedance Controller:             
+  ```bash                                                                                                     
+    cd ~/Downloads/Teleoperation*/PPTI*/PC/ros2_ws                                                                                                               
+    source /opt/ros/jazzy/setup.bash                                                                                                                             
+    source install/setup.bash                                                                                                                                    
+    ros2 run ppti_teleop teleop_controller.py         
+    ```                                                                                                           
+  (Once Gazebo spawns the arm and effort_controller activates, your controller will hold the arm steady in the air!)                                             
+  • Terminal 3 — Real Falcon USB Driver:
+  ```bash                                                                                                                         
+    cd ~/Downloads/Teleoperation*/PPTI*/RaspberryPi/falcon_ws                                                                                                    
+    source /opt/ros/jazzy/setup.bash                                                                                                                             
+    source install/setup.bash                                                                                                                                    
+    ros2 run falcon_ros2_cpp falcon_publisher     
+    ```
