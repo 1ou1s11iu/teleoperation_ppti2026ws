@@ -52,8 +52,25 @@ cmake -DCMAKE_POSITION_INDEPENDENT_CODE=ON ..
 make -j$(nproc)
 sudo make install
 sudo ldconfig
-cd ../../../..
+cd ../../../..sudo apt install -y build-essential cmake libusb-1.0-0-dev \
+  libboost-all-dev libeigen3-dev ros-jazzy-xacro \
+  ros-jazzy-ros2-control ros-jazzy-ros2-controllers \
+  ros-jazzy-gz-ros2-control ros-jazzy-ros-gz \
+  ros-jazzy-joint-state-broadcaster \
+  ros-jazzy-joint-trajectory-controller \
+  ros-jazzy-forward-command-controller \
+  ros-jazzy-joint-state-publisher-gui \
+  ros-jazzy-realtime-tools
+
+# If the installation cannot find the ros2 packages, get it from the official repository
+sudo apt install -y software-properties-common curl
+
+sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+
 ```
+
 
 ---
 
@@ -74,6 +91,12 @@ colcon build --symlink-install
 cd ../../PC/ros2_ws
 rm -rf build install log
 colcon build --symlink-install
+# If colcon not found, check with
+which colcon
+#if nothing shows, run:
+sudo apt install -y python3-colcon-common-extensions
+source /opt/ros/jazzy/setup.bash
+
 ```
 
 ---
@@ -141,3 +164,25 @@ cd ~/Downloads/chai3d*/chai3d*/bin/lin-x86_64
   * **Why:** `apt` packages and `libnifalcon` (Step 1) are installed system-wide inside `/opt/ros/jazzy` and `/usr/local/lib`, so you do **not** need to repeat them. However, `colcon` hardcodes absolute paths into `install/setup.sh`, so if you ever **rename or move** the repository folder, you must re-run Step 2 once (`rm -rf build install log && colcon build --symlink-install`) to regenerate valid paths.
 * **Re-granting USB Permissions (`sudo chmod -R a+rw /dev/bus/usb`):**
   * **Why:** Linux resets raw USB device node permissions whenever you unplug the Falcon or reboot. Running this once after plugging in lets ROS 2 nodes access the Falcon without needing `sudo`.
+
+## 6. Troubleshooting
+
+```bash
+#Package missing during sdk-3.17.7 install in distrobox
+sudo apt update
+sudo apt install -y libglfw3-dev
+
+```
+**If the following error occures:**
+```bash
+Starting >>> falcon_ros2_cpp
+--- stderr: falcon_ros2_cpp
+CMake Error at CMakeLists.txt:39 (find_package):
+  By not providing "Findament_lint_auto.cmake" in CMAKE_MODULE_PATH this
+  project has asked CMake to find a package configuration file provided by
+  "ament_lint_auto", but CMake did not find one.
+```
+**run:**
+```bash
+sudo apt install ros-jazzy-ament-lint-auto
+```
