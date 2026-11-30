@@ -190,3 +190,10 @@ sudo apt install ros-jazzy-ament-cmake
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install
 ```
+
+**if ros run or ros launch isn't working:**
+
+```bash
+sudo apt update
+sudo apt install -y ros-jazzy-ros2run ros-jazzy-ros2launch
+```
