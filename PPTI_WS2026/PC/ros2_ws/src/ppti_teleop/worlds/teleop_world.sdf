@@ -78,5 +78,42 @@
         </visual>
       </link>
     </model>
+
+    <!-- Dynamic knockable target block standing on work_table (top at z=0.42) -->
+    <model name="target_block">
+      <static>false</static>
+      <pose>0.50 0.0 0.51 0 0 0</pose>
+      <link name="block_link">
+        <inertial>
+          <mass>0.35</mass>
+          <inertia>
+            <ixx>0.00105</ixx>
+            <ixy>0.0</ixy>
+            <ixz>0.0</ixz>
+            <iyy>0.00105</iyy>
+            <iyz>0.0</iyz>
+            <izz>0.00021</izz>
+          </inertia>
+        </inertial>
+        <collision name="block_collision">
+          <geometry><box><size>0.06 0.06 0.18</size></box></geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>0.6</mu>
+                <mu2>0.6</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="block_visual">
+          <geometry><box><size>0.06 0.06 0.18</size></box></geometry>
+          <material>
+            <ambient>0.85 0.2 0.15 1</ambient>
+            <diffuse>0.85 0.2 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
   </world>
 </sdf>

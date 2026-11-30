@@ -91,6 +91,12 @@ class TeleopControllerNode(Node):
         self.force_pub = self.create_publisher(
             Vector3, '/falcon1/force_feedback', 10
         )
+        self.ee_pos_pub = self.create_publisher(
+            Point, '/fr3/ee_position', 10
+        )
+        self.ee_target_pub = self.create_publisher(
+            Point, '/fr3/ee_target', 10
+        )
 
         # Dedicated 200 Hz control loop (holds pose against gravity even before Falcon moves)
         self.tick = 0
@@ -191,6 +197,12 @@ class TeleopControllerNode(Node):
         ])
         x_d = self.x_0 + self.workspace_scale * delta_x
         self.last_x_d = x_d.copy()
+
+        # Publish aligned world-frame Franka EE position & Falcon target for logging/plotting
+        ee_msg = Point(x=float(x[0]), y=float(x[1]), z=float(x[2]))
+        tgt_msg = Point(x=float(x_d[0]), y=float(x_d[1]), z=float(x_d[2]))
+        self.ee_pos_pub.publish(ee_msg)
+        self.ee_target_pub.publish(tgt_msg)
 
         # 4. 6D pose error & 6D end-effector velocity
         err_pos = x_d - x

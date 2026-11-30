@@ -15,9 +15,10 @@ install(DIRECTORY
   DESTINATION share/${PROJECT_NAME}
 )
 
-# Install Python starter scripts as executables (runnable via `ros2 run ppti_teleop <script>`)
+# Install Python scripts as executables (runnable via `ros2 run ppti_teleop <script>`)
 install(PROGRAMS
   scripts/teleop_controller.py
+  scripts/record_and_plot.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
