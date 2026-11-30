@@ -185,4 +185,8 @@ CMake Error at CMakeLists.txt:39 (find_package):
 **run:**
 ```bash
 sudo apt install ros-jazzy-ament-lint-auto
+sudo apt install ros-jazzy-ament-cmake
+
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install
 ```
