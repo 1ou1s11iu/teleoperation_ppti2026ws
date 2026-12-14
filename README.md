@@ -1,151 +1,106 @@
-# Quick Run Guide: Novint Falcon + Franka Gazebo (`PPTI_WS2026`)
+# Teleoperation with Robot Arm (Novint Falcon + Franka FR3 in Gazebo)
 
-All commands below are kept short so they can be copied and pasted cleanly without line-wrapping.
-
----
-
-## 0. Choose Your Environment: Local ROS 2 Jazzy vs. Docker / Distrobox
-
-### Case 1: You Have ROS 2 Jazzy Installed Locally (Ubuntu 24.04)
-* You **do not** need `distrobox enter ros2_jazzy` or Docker.
-* Simply open a normal terminal (and run `conda deactivate` if you have Conda/Miniconda installed).
-
-### Case 2: You Are Running on Ubuntu 26.04 / Another OS (Using Distrobox / Docker)
-* **First-time container creation (if not created yet):**
-  ```bash
-  sudo apt update && sudo apt install -y distrobox podman
-  distrobox create --name ros2_jazzy --image ubuntu:24.04
-  ```
-* **Before running any build or launch command below**, enter the container first:
-  ```bash
-  distrobox enter ros2_jazzy
-  conda deactivate
-  ```
+This repository (**`PPTI_WS2026`**) contains a **ROS 2 Teleoperation System** designed to control a simulated **Franka Emika (FR3 / Panda) 7-DOF robotic arm** in **Gazebo (Ignition / GZ Sim)** using a **Novint Falcon 3-DOF haptic device**, either over a local network via a **Raspberry Pi** or connected directly to the PC.
 
 ---
 
-## 1. One-Time Dependencies & `libnifalcon` Driver Setup
+## 1. Repository Structure & Components
 
-Run these once (either on your **local Ubuntu 24.04** or **inside your Docker/Distrobox container**):
+The codebase is organized into two main environments under `PPTI_WS2026/`:
 
-```bash
-# 1. Grant USB access to the Novint Falcon
-sudo chmod -R a+rw /dev/bus/usb
+```text
+PPTI_WS2026/
+├── RaspberryPi/                  # Code to run on the Raspberry Pi connected to the Falcon
+│   ├── libnifalcon/              # Open-source C++ USB driver & kinematics library for Novint Falcon
+│   └── falcon_ws/                # ROS 2 workspace for the Raspberry Pi
+│       └── src/
+│           └── falcon_ros2_cpp/  # Publishes /falcon1/position & subscribes to /falcon1/force_feedback
+└── PC/                           # Code to run on the simulation PC
+    └── ros2_ws/                  # Main ROS 2 workspace for Gazebo simulation & controllers
+        ├── single_franka_falcon_teleop.launch.py
+        └── src/
+            ├── franka_description/     # Franka Emika URDF/Xacro models & meshes (FR3, Panda, Duo)
+            ├── dual_franka_gazebo/     # Gazebo launch files & Python teleop bridge scripts
+            └── franka_teleop_ros2/     # Custom C++ impedance controllers & Falcon leader nodes
+```
 
-# 2. Install ROS 2 Jazzy control & Gazebo packages
-sudo apt update
-sudo apt install -y build-essential cmake libusb-1.0-0-dev \
-  libboost-all-dev libeigen3-dev ros-jazzy-xacro \
-  ros-jazzy-ros2-control ros-jazzy-ros2-controllers \
-  ros-jazzy-gz-ros2-control ros-jazzy-ros-gz \
-  ros-jazzy-joint-state-broadcaster \
-  ros-jazzy-joint-trajectory-controller \
-  ros-jazzy-forward-command-controller \
-  ros-jazzy-joint-state-publisher-gui \
-  ros-jazzy-realtime-tools
+### A. Raspberry Pi Side (`PPTI_WS2026/RaspberryPi/`)
+* **`libnifalcon/`**: The C++ driver library for communicating with the Novint Falcon over USB (`libusb-1.0`), loading its firmware (`novint_T2.bin`), and computing forward/inverse delta-robot kinematics (`FalconKinematicStamper`).
+  * Includes Linux udev rules at `PPTI_WS2026/RaspberryPi/libnifalcon/linux/40-novint-falcon-udev.rules`.
+* **`falcon_ros2_cpp` (`src/falcon_publisher.cpp`)**: A ROS 2 C++ node that:
+  * Opens the Falcon USB device, loads the firmware, and runs a 100 Hz I/O loop.
+  * Publishes the 3D end-effector position `(x, y, z)` to `/falcon1/position` (`geometry_msgs/msg/Point`) and `/falcon1/position_stamped` (`geometry_msgs/msg/PointStamped`).
+  * Subscribes to `/falcon1/force_feedback` (`geometry_msgs/msg/Vector3`) to apply haptic force feedback to the user's hand.
 
-# 3. Build and install libnifalcon C++ USB driver
-cd PPTI_WS2026/RaspberryPi/libnifalcon
-rm -rf build && mkdir build && cd build
-cmake -DCMAKE_POSITION_INDEPENDENT_CODE=ON ..
-make -j$(nproc)
-sudo make install
-sudo ldconfig
-cd ../../../..
+### B. PC Side (`PPTI_WS2026/PC/ros2_ws/`)
+* **`franka_description`**: Official Franka Emika URDF/Xacro models (`fr3.urdf.xacro`), meshes, and `gz_ros2_control` configuration that bridges `ros2_control` with Gazebo.
+* **`dual_franka_gazebo`**: Simulation launch files and Python teleoperation bridge nodes for Gazebo:
+  * `scripts/falcon_trajectory_control.py`: Subscribes to `/falcon1/position`, records the initial Falcon position as the center, maps Falcon `(dx, dy, dz)` offsets to the first 3 joints of the Franka arm (`fr3_joint1..3`), and publishes 20 Hz `JointTrajectory` messages to `/joint_trajectory_controller/joint_trajectory`.
+  * `scripts/falcon_simple_control.py`: Similar to trajectory control, but publishes `Float64MultiArray` commands to `/joint_position_example_controller/commands`.
+* **`franka_teleop_ros2`**: Custom C++ `ros2_control` impedance controllers and a direct Falcon leader node:
+  * `src/falcon_joint_impedance_controller.cpp`: A custom torque (`effort`) controller that integrates velocity commands (`~/command`), computes joint-space PD impedance torques ($\tau_d = K(q_d - q) - D\dot{q}$), and publishes scaled joint torques back as haptic force feedback (`~/feedback`).
+  * `src/leader_falcon.cpp` & `src/dual_leader_falcon.cpp`: Bridges Falcon velocities and force feedback with `FalconJointImpedanceController`.
+
+---
+
+## 2. System Architecture & File Connections
+
+```mermaid
+flowchart LR
+    subgraph Hardware ["Hardware"]
+        Falcon["Novint Falcon<br/>(3-DOF Haptic Device)"]
+    end
+
+    subgraph RPi ["Falcon Driver (PPTI_WS2026/RaspberryPi)"]
+        libnifalcon["libnifalcon<br/>(USB Driver & Kinematics)"]
+        falcon_pub["falcon_ros2_cpp<br/>(falcon_publisher.cpp)"]
+        Falcon <-->|"USB (100Hz I/O)"| libnifalcon
+        libnifalcon <--> falcon_pub
+    end
+
+    subgraph PC ["PC (PPTI_WS2026/PC/ros2_ws)"]
+        subgraph TeleopNodes ["Teleop Bridge Nodes (Choose Mode)"]
+            traj_node["falcon_trajectory_control.py<br/>(Mode A: Trajectory Control)"]
+            simple_node["falcon_simple_control.py<br/>(Mode B: Position Control)"]
+            dual_leader["dual_leader_falcon.cpp<br/>(Mode C: Impedance + Force Feedback)"]
+        end
+
+        subgraph ROS2Control ["ros2_control (/controller_manager)"]
+            jtc["joint_trajectory_controller"]
+            jpec["joint_position_example_controller"]
+            fjic["falcon_joint_impedance_controller.cpp"]
+            jsb["joint_state_broadcaster"]
+        end
+
+        subgraph GazeboSim ["Gazebo (ros_gz_sim)"]
+            ign_plugin["gz_ros2_control"]
+            fr3_model["Franka FR3 URDF + Table<br/>(franka_description)"]
+            ign_plugin <--> fr3_model
+        end
+    end
+
+    %% ROS 2 Network Connections
+    falcon_pub -->|"/falcon1/position"| traj_node
+    falcon_pub -->|"/falcon1/position"| simple_node
+    falcon_pub -->|"/falcon1/position"| dual_leader
+    dual_leader -->|"/falcon1/force_feedback"| falcon_pub
+
+    %% Internal PC Connections
+    jsb -->|"/joint_states"| traj_node
+    jsb -->|"/joint_states"| simple_node
+
+    traj_node -->|"/joint_trajectory_controller/joint_trajectory"| jtc
+    simple_node -->|"/joint_position_example_controller/commands"| jpec
+    dual_leader <-->|"~/command & ~/feedback"| fjic
+
+    jtc --> ign_plugin
+    jpec --> ign_plugin
+    fjic --> ign_plugin
+    ign_plugin --> jsb
 ```
 
 ---
 
-## 2. Build the ROS 2 Workspaces (Only Needed Once)
+## 3. Quick Guides
 
-*(If using Docker/Distrobox, run `distrobox enter ros2_jazzy` first. If using local ROS 2 Jazzy, run directly in your terminal.)*
-
-```bash
-conda deactivate 2>/dev/null || true
-source /opt/ros/jazzy/setup.bash
-
-# Build Falcon ROS 2 node
-cd PPTI_WS2026/RaspberryPi/falcon_ws
-rm -rf build install log
-colcon build --symlink-install
-
-# Build PC Gazebo & Teleop workspace
-cd ../../PC/ros2_ws
-rm -rf build install log
-colcon build --symlink-install
-```
-
----
-
-## 3. Run Falcon + Franka in Gazebo (Daily Run Commands)
-
-> **Note:**
-> * **Local ROS 2 Jazzy users:** Run the commands below directly in your terminal.
-> * **Docker / Distrobox users:** Run `distrobox enter ros2_jazzy` at the top of each terminal first.
-
-### Mode A: Trajectory Teleop (2 Terminals)
-
-**Terminal 1 — Falcon USB Node:**
-```bash
-conda deactivate 2>/dev/null || true
-cd PPTI_WS2026/RaspberryPi/falcon_ws
-source /opt/ros/jazzy/setup.bash
-source install/setup.bash
-ros2 run falcon_ros2_cpp falcon_publisher
-```
-
-**Terminal 2 — Gazebo Simulation + Controller:**
-```bash
-conda deactivate 2>/dev/null || true
-cd PPTI_WS2026/PC/ros2_ws
-source /opt/ros/jazzy/setup.bash
-source install/setup.bash
-L=single_franka_trajectory.launch.py
-ros2 launch dual_franka_gazebo $L
-```
-
----
-
-### Mode B: Direct 1 kHz Impedance + Force Feedback (1 Terminal)
-```bash
-conda deactivate 2>/dev/null || true
-cd PPTI_WS2026/PC/ros2_ws
-source /opt/ros/jazzy/setup.bash
-source install/setup.bash
-ros2 launch ./single_franka_falcon_teleop.launch.py
-```
-
----
-
-## 4. Optional: Test Falcon Hardware Directly (CHAI3D 3D Viewer)
-```bash
-cd ~/Downloads/chai3d*/chai3d*/bin/lin-x86_64
-./01-mydevice
-```
-*(Push the Falcon grip all the way in and pull it out until the LED turns green to calibrate).*
-
-
-**RUN the following**
-
-  • Terminal 1 — Gazebo + Franka FR3 with effort_controller:        
-  ```bash                                                                                             
-    cd ~/Downloads/Teleoperation*/PPTI*/PC/ros2_ws                                                                                                               
-    source /opt/ros/jazzy/setup.bash                                                                                                                             
-    source install/setup.bash                                                                                                                                    
-    ros2 launch ppti_teleop teleop_sim.launch.py controller:=effort_controller                                                                                   
-    ```                                                                                                                                          
-  • Terminal 2 — Your New Impedance Controller:             
-  ```bash                                                                                                     
-    cd ~/Downloads/Teleoperation*/PPTI*/PC/ros2_ws                                                                                                               
-    source /opt/ros/jazzy/setup.bash                                                                                                                             
-    source install/setup.bash                                                                                                                                    
-    ros2 run ppti_teleop teleop_controller.py         
-    ```                                                                                                           
-  (Once Gazebo spawns the arm and effort_controller activates, your controller will hold the arm steady in the air!)                                             
-  • Terminal 3 — Real Falcon USB Driver:
-  ```bash                                                                                                                         
-    cd ~/Downloads/Teleoperation*/PPTI*/RaspberryPi/falcon_ws                                                                                                    
-    source /opt/ros/jazzy/setup.bash                                                                                                                             
-    source install/setup.bash                                                                                                                                    
-    ros2 run falcon_ros2_cpp falcon_publisher     
-    ```
+* **[`how_to_run.md`](how_to_run.md)**: Minimal, copy-paste-ready commands to build and run the Falcon + Franka Gazebo simulation inside the `ros2_jazzy` Distrobox container or on local Ubuntu 24.04.

@@ -1,0 +1,26 @@
+# ROS 2 colcon & CMake build directories
+**/build/
+**/install/
+**/log/
+*.log
+
+# Compiled binaries and object files
+*.o
+*.a
+*.so
+*.so.*
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local-only progress & notes (never pushed)
+PROGRESS_TRACKER.md
+
+# Backup & editor files
+*.backup
+*.bak
+*~
+.DS_Store
+.vscode/
