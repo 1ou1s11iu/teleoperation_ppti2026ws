@@ -7,7 +7,6 @@
 
 #include <rclcpp/rclcpp.hpp>
 #include <geometry_msgs/msg/point.hpp>
-#include <geometry_msgs/msg/point_stamped.hpp>
 #include <geometry_msgs/msg/vector3.hpp>
 #include <std_msgs/msg/int32.hpp>
 
@@ -23,21 +22,22 @@ public:
     FalconPublisher()
     : Node("falcon_publisher"),
       running_(false),
+      last_buttons_(-1),
       current_force_{0.0, 0.0, 0.0},
       last_force_time_(std::chrono::steady_clock::now())
     {
-        // Keep depth=1 (RELIABLE) for lowest latency without stale queued packets
-        auto qos = rclcpp::QoS(rclcpp::KeepLast(1)).reliable();
+        // High-rate 1 kHz streams use BEST_EFFORT (depth=1) for minimal DDS latency
+        auto qos_haptic = rclcpp::QoS(rclcpp::KeepLast(1)).best_effort();
+        // Clutch buttons stay RELIABLE so button press/release events are never dropped
+        auto qos_buttons = rclcpp::QoS(rclcpp::KeepLast(10)).reliable();
 
-        position_pub_ = this->create_publisher<geometry_msgs::msg::PointStamped>(
-            "/falcon1/position_stamped", qos);
         point_pub_ = this->create_publisher<geometry_msgs::msg::Point>(
-            "/falcon1/position", qos);
+            "/falcon1/position", qos_haptic);
         buttons_pub_ = this->create_publisher<std_msgs::msg::Int32>(
-            "/falcon1/buttons", qos);
+            "/falcon1/buttons", qos_buttons);
 
         force_sub_ = this->create_subscription<geometry_msgs::msg::Vector3>(
-            "/falcon1/force_feedback", qos,
+            "/falcon1/force_feedback", qos_haptic,
             std::bind(&FalconPublisher::force_callback, this, std::placeholders::_1));
 
         if (!initFalcon()) {
@@ -45,11 +45,11 @@ public:
             return;
         }
 
-        // Start dedicated 1 kHz haptic I/O thread
+        // Start dedicated hardware-paced 1 kHz haptic I/O thread
         running_.store(true);
         io_thread_ = std::thread(&FalconPublisher::hapticLoop, this);
 
-        RCLCPP_INFO(this->get_logger(), "Falcon 1 kHz publisher started.");
+        RCLCPP_INFO(this->get_logger(), "Falcon 1 kHz publisher started (BEST_EFFORT pos/force, hardware-paced USB).");
     }
 
     ~FalconPublisher() override
@@ -128,66 +128,59 @@ private:
     void hapticLoop()
     {
         using Clock = std::chrono::steady_clock;
-        constexpr auto kPeriod = std::chrono::microseconds(1000);       // 1 kHz target
         constexpr auto kForceTimeout = std::chrono::milliseconds(100);  // Watchdog timeout
 
         auto rate_window_start = Clock::now();
         uint64_t loop_count = 0;
 
         while (running_.load() && rclcpp::ok()) {
-            auto cycle_start = Clock::now();
+            auto now = Clock::now();
 
             // Copy latest force safely; zero it if controller timed out
             std::array<double, 3> cmd_force{0.0, 0.0, 0.0};
             {
                 std::lock_guard<std::mutex> lock(force_mutex_);
-                if ((cycle_start - last_force_time_) <= kForceTimeout) {
+                if ((now - last_force_time_) <= kForceTimeout) {
                     cmd_force = current_force_;
                 }
             }
 
             device_->setForce(cmd_force);
 
+            // Hardware-paced: runIOLoop() blocks on the Falcon's 1.000 ms USB frame clock
             if (device_->runIOLoop()) {
                 std::array<double, 3> pos = device_->getPosition();
 
-                auto pos_msg = geometry_msgs::msg::PointStamped();
-                pos_msg.header.stamp = this->now();
-                pos_msg.header.frame_id = "falcon1";
-                pos_msg.point.x = pos[0];
-                pos_msg.point.y = pos[1];
-                pos_msg.point.z = pos[2];
+                geometry_msgs::msg::Point pt_msg;
+                pt_msg.x = pos[0];
+                pt_msg.y = pos[1];
+                pt_msg.z = pos[2];
+                point_pub_->publish(pt_msg);
 
-                position_pub_->publish(pos_msg);
-                point_pub_->publish(pos_msg.point);
-
-                auto btn_msg = std_msgs::msg::Int32();
-                btn_msg.data = static_cast<int32_t>(
+                // Publish buttons only on state change + 10 Hz heartbeat
+                int32_t btns = static_cast<int32_t>(
                     device_->getFalconGrip()->getDigitalInputs());
-                buttons_pub_->publish(btn_msg);
+                if (btns != last_buttons_ || (loop_count % 100 == 0)) {
+                    std_msgs::msg::Int32 btn_msg;
+                    btn_msg.data = btns;
+                    buttons_pub_->publish(btn_msg);
+                    last_buttons_ = btns;
+                }
 
                 ++loop_count;
             }
 
             // Log measured frequency every 5 seconds
-            auto now = Clock::now();
-            double elapsed_s = std::chrono::duration<double>(now - rate_window_start).count();
+            double elapsed_s = std::chrono::duration<double>(Clock::now() - rate_window_start).count();
             if (elapsed_s >= 5.0) {
                 double hz = static_cast<double>(loop_count) / elapsed_s;
                 RCLCPP_INFO(this->get_logger(), "Falcon I/O loop rate: %.1f Hz", hz);
                 loop_count = 0;
-                rate_window_start = now;
-            }
-
-            // Pace to <= 1 kHz if USB returned faster than 1 ms
-            auto next_tick = cycle_start + kPeriod;
-            if (Clock::now() < next_tick) {
-                std::this_thread::sleep_until(next_tick);
+                rate_window_start = Clock::now();
             }
         }
     }
 
-    rclcpp::Publisher<geometry_msgs::msg::PointStamped>::SharedPtr position_pub_;
     rclcpp::Publisher<geometry_msgs::msg::Point>::SharedPtr point_pub_;
     rclcpp::Publisher<std_msgs::msg::Int32>::SharedPtr buttons_pub_;
     rclcpp::Subscription<geometry_msgs::msg::Vector3>::SharedPtr force_sub_;
@@ -195,6 +188,7 @@ private:
     std::shared_ptr<libnifalcon::FalconDevice> device_;
     std::atomic<bool> running_;
     std::thread io_thread_;
+    int32_t last_buttons_;
 
     std::mutex force_mutex_;
     std::array<double, 3> current_force_;

@@ -44,6 +44,7 @@ def generate_plots(out_dir: str, main_csv: str, freq_csv: str | None = None):
         import matplotlib
         matplotlib.use('Agg')
         import matplotlib.pyplot as plt
+        from matplotlib.ticker import MultipleLocator
     except ImportError:
         print('\n[!] matplotlib is not installed in this Python environment.')
         print(f'    Your data IS safely saved at:\n      {main_csv}')
@@ -111,39 +112,70 @@ def generate_plots(out_dir: str, main_csv: str, freq_csv: str | None = None):
     })
 
     def shade_clutch(ax):
-        if np.any(clutch):
-            ax.fill_between(
-                t, 0, 1, where=clutch, color='gold', alpha=0.22,
-                transform=ax.get_xaxis_transform(), label='Clutch Engaged'
+        if not np.any(clutch):
+            return
+        # Use axvspan for contiguous clutch intervals so y-axis autoscaling stays tight
+        labeled = False
+        in_seg = False
+        start_t = t[0]
+        for i in range(len(clutch)):
+            if clutch[i] and not in_seg:
+                start_t = t[i]
+                in_seg = True
+            elif not clutch[i] and in_seg:
+                ax.axvspan(
+                    start_t, t[i - 1], color='gold', alpha=0.22,
+                    label='Clutch Engaged' if not labeled else None,
+                )
+                labeled = True
+                in_seg = False
+        if in_seg:
+            ax.axvspan(
+                start_t, t[-1], color='gold', alpha=0.22,
+                label='Clutch Engaged' if not labeled else None,
             )
 
     # ------------------------------------------------------------------
-    # Graph 1: Falcon Target vs Franka EE Position Over Time
+    # Graph 1: Falcon Target vs Franka EE Position Over Time (Equal Y-Span)
     # ------------------------------------------------------------------
-    fig, axes = plt.subplots(3, 1, figsize=(11, 7.5), sharex=True)
+    fig, axes = plt.subplots(3, 1, figsize=(11, 7.8), sharex=True)
     axes_data = [
         ('X (Forward / Back) [m]', tgt_x, ee_x, rms_x),
         ('Y (Left / Right) [m]', tgt_y, ee_y, rms_y),
         ('Z (Up / Down) [m]', tgt_z, ee_z, rms_z),
     ]
+
+    # Compute a shared vertical span across X, Y, Z with comfortable headroom
+    raw_spans = [
+        max(np.max(tgt), np.max(ee)) - min(np.min(tgt), np.min(ee))
+        for _, tgt, ee, _ in axes_data
+    ]
+    shared_span = max(0.70, np.ceil(max(raw_spans) * 1.25 * 10.0) / 10.0)
+
     for ax, (ylabel, tgt, ee, rms) in zip(axes, axes_data):
         shade_clutch(ax)
         ax.plot(t, tgt, '--', color='#1f77b4', lw=1.8, label='Falcon Commanded Target ($x_d$)')
         ax.plot(t, ee, '-', color='#d62728', lw=1.8, label='Franka FR3 Actual EE ($x$)')
+        mid = 0.5 * (max(np.max(tgt), np.max(ee)) + min(np.min(tgt), np.min(ee)))
+        ax.set_ylim(mid - shared_span / 2.0, mid + shared_span / 2.0)
+        ax.yaxis.set_major_locator(MultipleLocator(0.20))
         ax.set_ylabel(ylabel)
         ax.set_title(f'{ylabel.split("[")[0].strip()}  (RMS Error: {rms:.1f} mm)', fontsize=10, loc='right')
 
-    axes[0].legend(loc='upper left', ncol=3, frameon=True)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(0.5, 0.945), ncol=3, frameon=True)
     axes[-1].set_xlabel('Time [s]')
-    fig.suptitle(f'Position Tracking: Novint Falcon Target vs. Franka FR3 End-Effector (3D RMS: {rms_3d:.1f} mm)',
-                 fontsize=13, fontweight='bold')
-    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.suptitle(
+        f'Position Tracking: Novint Falcon vs. Franka FR3 (3D RMS: {rms_3d:.1f} mm | Equal {shared_span:.2f} m Y-Span)',
+        fontsize=12.5, fontweight='bold', y=0.985,
+    )
+    fig.tight_layout(rect=[0, 0, 1, 0.90])
     p1 = os.path.join(out_dir, '1_position_tracking.png')
     fig.savefig(p1, dpi=220)
     plt.close(fig)
 
     # ------------------------------------------------------------------
-    # Graph 2: Loop Frequency Trends Over Time
+    # Graph 2: Loop Frequency Trends Over Time (Split Fixed-Scale Panels)
     # ------------------------------------------------------------------
     if freq_csv and os.path.exists(freq_csv):
         topic_ts = {'falcon': [], 'wrist_ft': [], 'effort': []}
@@ -152,25 +184,44 @@ def generate_plots(out_dir: str, main_csv: str, freq_csv: str | None = None):
             for r in reader:
                 topic_ts[r['topic']].append(float(r['t']))
 
-        fig, ax = plt.subplots(figsize=(11, 4.8))
-        styles = [
-            ('falcon', 'Falcon USB Driver (/falcon1/position)', '#1f77b4', 1000.0),
-            ('wrist_ft', 'Wrist F/T Sensor (/fr3/wrist_wrench)', '#2ca02c', 1000.0),
-            ('effort', 'Impedance Controller (/effort_controller/commands)', '#ff7f0e', 200.0),
+        fig, (ax_hi, ax_lo) = plt.subplots(
+            2, 1, figsize=(11, 5.8), sharex=True, gridspec_kw={'height_ratios': [2.2, 1.0]}
+        )
+
+        # Top panel: 1 kHz haptic & sensor loops (fixed 600-1080 Hz so Before vs After compare fairly)
+        hi_styles = [
+            ('falcon', 'Falcon USB Driver (/falcon1/position)', '#1f77b4'),
+            ('wrist_ft', 'Wrist F/T Sensor (/fr3/wrist_wrench)', '#2ca02c'),
         ]
-        for key, label, color, target_hz in styles:
+        for key, label, color in hi_styles:
             ts = np.array(topic_ts[key])
             gt, hz = compute_rolling_hz(ts, window_s=0.5)
             if len(gt) > 0:
-                ax.plot(gt, hz, lw=2.0, color=color,
-                        label=f'{label}  [mean: {np.mean(hz):.1f} ± {np.std(hz):.1f} Hz]')
-        ax.axhline(1000.0, ls=':', color='gray', lw=1.2, label='1 kHz Haptic Standard')
-        ax.axhline(200.0, ls='--', color='gray', lw=1.0, alpha=0.7, label='200 Hz Python Controller Target')
-        ax.set_xlabel('Time [s]')
-        ax.set_ylabel('Publishing Frequency [Hz]')
-        ax.set_title('Real-Time Topic Frequency Trends (0.5 s Rolling Window)', fontsize=13, fontweight='bold')
-        ax.legend(loc='best', frameon=True)
-        fig.tight_layout()
+                ax_hi.plot(gt, hz, lw=2.0, color=color,
+                           label=f'{label}  [mean: {np.mean(hz):.1f} ± {np.std(hz):.1f} Hz]')
+        ax_hi.axhline(1000.0, ls=':', color='gray', lw=1.3, label='1 kHz Haptic Standard')
+        ax_hi.set_ylim(600.0, 1080.0)
+        ax_hi.yaxis.set_major_locator(MultipleLocator(100.0))
+        ax_hi.set_ylabel('Frequency [Hz]')
+        ax_hi.set_title('1 kHz Haptic & Sensor Loops (Fixed Truncated Axis: 600–1080 Hz)', fontsize=10, loc='right')
+        ax_hi.legend(loc='lower left', frameon=True)
+
+        # Bottom panel: 200 Hz Python impedance controller (fixed 150-250 Hz)
+        ts_eff = np.array(topic_ts['effort'])
+        gt_eff, hz_eff = compute_rolling_hz(ts_eff, window_s=0.5)
+        if len(gt_eff) > 0:
+            ax_lo.plot(gt_eff, hz_eff, lw=2.0, color='#ff7f0e',
+                       label=f'Impedance Controller (/effort_controller/commands)  [mean: {np.mean(hz_eff):.1f} ± {np.std(hz_eff):.1f} Hz]')
+        ax_lo.axhline(200.0, ls='--', color='gray', lw=1.1, label='200 Hz Python Controller Target')
+        ax_lo.set_ylim(150.0, 250.0)
+        ax_lo.yaxis.set_major_locator(MultipleLocator(25.0))
+        ax_lo.set_ylabel('Frequency [Hz]')
+        ax_lo.set_xlabel('Time [s]')
+        ax_lo.set_title('Python Control Loop (Fixed Axis: 150–250 Hz)', fontsize=10, loc='right')
+        ax_lo.legend(loc='lower left', frameon=True)
+
+        fig.suptitle('Real-Time Topic Frequency Trends (0.5 s Rolling Window)', fontsize=13, fontweight='bold')
+        fig.tight_layout(rect=[0, 0, 1, 0.96])
         p2 = os.path.join(out_dir, '2_frequency_trends.png')
         fig.savefig(p2, dpi=220)
         plt.close(fig)
@@ -248,8 +299,103 @@ def generate_plots(out_dir: str, main_csv: str, freq_csv: str | None = None):
     fig.savefig(p4, dpi=220)
     plt.close(fig)
 
+    # ------------------------------------------------------------------
+    # Graph 5: Force Feedback Over Time (X, Y, Z — Same Layout as Graph 1)
+    # ------------------------------------------------------------------
+    # Map Falcon force feedback into FR3 world frame (X forward, Y left, Z up)
+    # In teleop_controller.py: F_falcon = -force_scale * [-F_robot_y, F_robot_z, -F_robot_x]
+    # => world-aligned Falcon force [Fx, Fy, Fz] = [ff_z, ff_x, -ff_y]
+    ff_world_x = ff_z
+    ff_world_y = ff_x
+    ff_world_z = -ff_y
+
+    # Reconstruct Franka Cartesian impedance force F_franka = K*(x_d - x) - D*v (K=150, D=2*sqrt(150))
+    k_pos = 150.0
+    d_pos = 2.0 * np.sqrt(k_pos)
+    vx = np.gradient(ee_x, t)
+    vy = np.gradient(ee_y, t)
+    vz = np.gradient(ee_z, t)
+    f_franka_x = k_pos * err_x - d_pos * vx
+    f_franka_y = k_pos * err_y - d_pos * vy
+    f_franka_z = k_pos * err_z - d_pos * vz
+
+    fig, axes = plt.subplots(3, 1, figsize=(11, 7.8), sharex=True)
+    force_axes_data = [
+        ('Fx (Forward / Back)', ff_world_x, f_franka_x),
+        ('Fy (Left / Right)', ff_world_y, f_franka_y),
+        ('Fz (Up / Down)', ff_world_z, f_franka_z),
+    ]
+
+    # Shared symmetric range across all 3 axes (exact 20:1 ratio matching force_scale=0.05)
+    global_peak_rob = max(
+        max(np.max(np.abs(f_rob)), np.max(np.abs(f_fal)) / 0.05)
+        for _, f_fal, f_rob in force_axes_data
+    )
+    shared_max_rob = max(15.0, np.ceil(global_peak_rob * 1.12 / 5.0) * 5.0)
+    shared_max_fal = shared_max_rob * 0.05
+
+    for idx, (ax, (label_base, f_fal, f_rob)) in enumerate(zip(axes, force_axes_data)):
+        shade_clutch(ax)
+        ax.axhline(0.0, color='gray', lw=0.8, alpha=0.5)
+
+        ax.plot(t, f_fal, '--', color='#1f77b4', lw=1.8, label='Falcon Haptic Force Feedback [N]')
+        ax.set_ylabel(f'{label_base}\nFalcon [N]', color='#1f77b4')
+        ax.tick_params(axis='y', labelcolor='#1f77b4')
+        ax.set_ylim(-shared_max_fal, shared_max_fal)
+
+        ax_r = ax.twinx()
+        l2, = ax_r.plot(t, f_rob, '-', color='#d62728', lw=1.6, alpha=0.85, label='Franka Impedance Force [N]')
+        ax_r.set_ylabel('Franka [N]', color='#d62728')
+        ax_r.tick_params(axis='y', labelcolor='#d62728')
+        ax_r.set_ylim(-shared_max_rob, shared_max_rob)
+        ax_r.grid(False)
+
+        peak_fal = np.max(np.abs(f_fal))
+        peak_rob = np.max(np.abs(f_rob))
+        ax.set_title(
+            f'{label_base}  (Peak Falcon: {peak_fal:.2f} N | Peak Franka: {peak_rob:.1f} N)',
+            fontsize=10, loc='right',
+        )
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    handles.append(l2)
+    labels.append('Franka Impedance Force [N]')
+    fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(0.5, 0.945), ncol=3, frameon=True)
+
+    axes[-1].set_xlabel('Time [s]')
+    fig.suptitle(
+        f'Force Feedback (X, Y, Z): Novint Falcon (±{shared_max_fal:.2f} N) vs. Franka FR3 (±{shared_max_rob:.0f} N)',
+        fontsize=12.5, fontweight='bold', y=0.985,
+    )
+    fig.tight_layout(rect=[0, 0, 1, 0.90])
+    p5 = os.path.join(out_dir, '5_force_feedback_xyz.png')
+    fig.savefig(p5, dpi=220)
+    plt.close(fig)
+
+    # ------------------------------------------------------------------
+    # Graph 6: Dedicated Tracking Error (ex, ey, ez) on Shared Y-Axis [mm]
+    # ------------------------------------------------------------------
+    fig, ax = plt.subplots(figsize=(11, 4.8))
+    shade_clutch(ax)
+    ax.axhline(0.0, color='gray', lw=0.9, alpha=0.6)
+    ax.plot(t, err_x * 1000.0, lw=1.7, color='#1f77b4', label=f'$e_x$ Forward/Back (RMS: {rms_x:.1f} mm)')
+    ax.plot(t, err_y * 1000.0, lw=1.7, color='#ff7f0e', label=f'$e_y$ Left/Right (RMS: {rms_y:.1f} mm)')
+    ax.plot(t, err_z * 1000.0, lw=1.7, color='#2ca02c', label=f'$e_z$ Up/Down (RMS: {rms_z:.1f} mm)')
+    err_lim = max(100.0, np.ceil(max(np.max(np.abs(err_x)), np.max(np.abs(err_y)), np.max(np.abs(err_z))) * 1000.0 * 1.15 / 20.0) * 20.0)
+    ax.set_ylim(-err_lim, err_lim)
+    ax.yaxis.set_major_locator(MultipleLocator(20.0))
+    ax.set_xlabel('Time [s]')
+    ax.set_ylabel('Tracking Error $x_d - x$ [mm]')
+    ax.set_title(f'Per-Axis Cartesian Tracking Error (Shared Scale ±{err_lim:.0f} mm | 3D RMS: {rms_3d:.1f} mm)',
+                 fontsize=12.5, fontweight='bold')
+    ax.legend(loc='upper left', ncol=2, frameon=True)
+    fig.tight_layout()
+    p6 = os.path.join(out_dir, '6_tracking_error_xyz.png')
+    fig.savefig(p6, dpi=220)
+    plt.close(fig)
+
     print('\n=== Presentation Plots Generated ===')
-    for p in [p1, p2, p3, p4]:
+    for p in [p1, p2, p3, p4, p5, p6]:
         if p:
             print(f'  -> {p}')
 
@@ -280,15 +426,15 @@ def run_recorder(out_dir: str):
             self.rows = []
             self.freq_events = []
 
-            qos_fast = QoSProfile(
-                reliability=ReliabilityPolicy.RELIABLE,
+            qos_haptic = QoSProfile(
+                reliability=ReliabilityPolicy.BEST_EFFORT,
                 history=HistoryPolicy.KEEP_LAST,
                 depth=1,
             )
 
-            self.create_subscription(Point, '/falcon1/position', self.cb_falcon, qos_fast)
-            self.create_subscription(Int32, '/falcon1/buttons', self.cb_buttons, qos_fast)
-            self.create_subscription(Vector3, '/falcon1/force_feedback', self.cb_ff, 10)
+            self.create_subscription(Point, '/falcon1/position', self.cb_falcon, qos_haptic)
+            self.create_subscription(Int32, '/falcon1/buttons', self.cb_buttons, 10)
+            self.create_subscription(Vector3, '/falcon1/force_feedback', self.cb_ff, qos_haptic)
             self.create_subscription(Point, '/fr3/ee_position', self.cb_ee, 10)
             self.create_subscription(Point, '/fr3/ee_target', self.cb_tgt, 10)
             self.create_subscription(WrenchStamped, '/fr3/wrist_wrench', self.cb_ft, 10)
@@ -368,7 +514,8 @@ def run_recorder(out_dir: str):
     finally:
         node.save()
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
     generate_plots(out_dir, main_csv, freq_csv)
 

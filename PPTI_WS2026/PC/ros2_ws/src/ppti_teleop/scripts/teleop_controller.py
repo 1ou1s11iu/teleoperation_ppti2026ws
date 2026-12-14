@@ -7,6 +7,7 @@ import xacro
 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Point, Vector3
 from sensor_msgs.msg import JointState
@@ -75,8 +76,14 @@ class TeleopControllerNode(Node):
         self.clutch_engaged = False
         self.last_buttons = 0
 
+        qos_haptic = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1,
+        )
+
         self.falcon_sub = self.create_subscription(
-            Point, '/falcon1/position', self.falcon_callback, 10
+            Point, '/falcon1/position', self.falcon_callback, qos_haptic
         )
         self.buttons_sub = self.create_subscription(
             Int32, '/falcon1/buttons', self.buttons_callback, 10
@@ -89,7 +96,7 @@ class TeleopControllerNode(Node):
             Float64MultiArray, '/effort_controller/commands', 10
         )
         self.force_pub = self.create_publisher(
-            Vector3, '/falcon1/force_feedback', 10
+            Vector3, '/falcon1/force_feedback', qos_haptic
         )
         self.ee_pos_pub = self.create_publisher(
             Point, '/fr3/ee_position', 10
@@ -264,7 +271,8 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':
