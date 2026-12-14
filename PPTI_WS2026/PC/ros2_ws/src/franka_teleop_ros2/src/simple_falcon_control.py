@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 from geometry_msgs.msg import Point
 from std_msgs.msg import Float64
 
@@ -15,7 +16,12 @@ class FalconControl(Node):
             for i in range(7)
         ]
         
-        self.create_subscription(Point, '/falcon1/position', self.on_falcon, 1)
+        qos_haptic = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1,
+        )
+        self.create_subscription(Point, '/falcon1/position', self.on_falcon, qos_haptic)
         self.get_logger().info('✓ Falcon Control 启动 - 增益 500')
 
     def on_falcon(self, msg):

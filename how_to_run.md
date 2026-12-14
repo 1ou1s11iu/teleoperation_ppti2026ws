@@ -82,11 +82,13 @@ source install/setup.bash
 ros2 run ppti_teleop record_and_plot.py
 ```
 * Perform your demo (move in free space → clutch → knock over the red block → tap table), then press **`Ctrl+C`**.
-* Automatically saves CSV logs and **4 PNG graphs** in `~/Desktop/teleop_plots/`:
-  1. `1_position_tracking.png` — Falcon Target ($x_d$) vs. Franka Actual EE ($x$) + clutch zones + RMS error
+* Automatically saves CSV logs and **6 PNG graphs** in `~/Desktop/teleop_plots/`:
+  1. `1_position_tracking.png` — Falcon Target ($x_d$) vs. Franka Actual EE ($x$) + clutch zones + RMS error (unified Y-span)
   2. `2_frequency_trends.png` — Rolling Hz trends for Falcon (1 kHz), Wrist F/T (1 kHz), and Controller (200 Hz)
   3. `3_position_and_force_feedback.png` — EE Position + Haptic Force Feedback + Tared Wrist F/T Contact Force
   4. `4_3d_trajectory_and_error.png` — 3D workspace path colored by contact force + tracking error vs. contact force
+  5. `5_force_feedback_xyz.png` — Per-axis Falcon haptic force feedback vs. Franka Cartesian impedance force (X, Y, Z)
+  6. `6_tracking_error_xyz.png` — Per-axis Cartesian tracking error ($e_x, e_y, e_z$) on a shared scale
 * **Re-plot anytime without ROS 2:**
   ```bash
   python3 ~/Downloads/Teleoperation*/PPTI_WS2026/PC/ros2_ws/src/ppti_teleop/scripts/record_and_plot.py \
@@ -207,9 +209,30 @@ If your team uses a shared Docker container (`osrf/ros:jazzy-desktop` or custom 
 * **Always Deactivate Conda (`conda deactivate`):**
   * **Why:** Conda's `(base)` environment puts Miniconda's Python ahead of Ubuntu 24.04's `/usr/bin/python3` (Python 3.12), causing `ModuleNotFoundError: No module named 'catkin_pkg'` during `colcon build` or `pinocchio_pywrap_default` errors at runtime.
 * **When to Re-run `colcon build`:**
-  * **Why:** Because we use `--symlink-install`, edits to Python scripts (`teleop_controller.py`, `record_and_plot.py`), launch files, `.sdf` worlds, and `.yaml` configs take effect **immediately** without rebuilding. You only need to re-run `colcon build --symlink-install` if you edit C++ files (`falcon_publisher.cpp`), add a new script to `CMakeLists.txt`, or rename/move the repository folder (since `install/setup.sh` stores absolute paths).
+  * **Why:** Because we use `--symlink-install`, edits to Python scripts (`teleop_controller.py`, `record_and_plot.py`), launch files, `.sdf` worlds, and `.yaml` configs take effect **immediately** without rebuilding. You **must** re-run `colcon build --symlink-install` if you pull or edit C++ files (`falcon_publisher.cpp` — e.g., the `BEST_EFFORT` QoS update), add a new script to `CMakeLists.txt`, or rename/move the repository folder (since `install/setup.sh` stores absolute paths).
 * **USB Permissions (`sudo chmod -R a+rw /dev/bus/usb`):**
   * **Why:** Without the udev rule, Linux resets USB device node permissions every time you unplug the Falcon or reboot. Also remember: **only one program at a time** can claim the Falcon USB (never run CHAI3D `./01-mydevice` and `falcon_publisher` simultaneously).
+* **Missing ROS 2 / Build Packages (Fresh Ubuntu 24.04 or Distrobox Setup):**
+  * **`apt` cannot find `ros-jazzy-*` packages:** Add the official ROS 2 apt repository first:
+    ```bash
+    sudo apt install -y software-properties-common curl
+    sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+    sudo apt update
+    ```
+  * **`colcon: command not found`:** `sudo apt install -y python3-colcon-common-extensions`
+  * **`Findament_lint_auto.cmake` / `ament_cmake` CMake error building `falcon_ros2_cpp`:**
+    ```bash
+    sudo apt install -y ros-jazzy-ament-lint-auto ros-jazzy-ament-cmake
+    ```
+  * **`ros2 run` or `ros2 launch` not found:**
+    ```bash
+    sudo apt install -y ros-jazzy-ros2run ros-jazzy-ros2launch
+    ```
+  * **Missing GLFW when building CHAI3D / Force Dimension SDK (`sdk-3.17.7`):**
+    ```bash
+    sudo apt install -y libglfw3-dev
+    ```
 
 ### Optional: Direct CHAI3D Hardware Viewer (Standalone Host Test)
 If you ever want to test the Falcon hardware independently of ROS 2 / Gazebo (make sure `falcon_publisher` is stopped first):

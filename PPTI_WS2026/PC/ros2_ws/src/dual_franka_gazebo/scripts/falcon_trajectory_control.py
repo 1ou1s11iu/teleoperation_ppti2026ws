@@ -17,9 +17,9 @@ class FalconTrajectoryControl(Node):
         self.scale = self.get_parameter('scale_factor').value
         
         qos_profile = QoSProfile(
-            reliability=ReliabilityPolicy.RELIABLE,
+            reliability=ReliabilityPolicy.BEST_EFFORT,
             history=HistoryPolicy.KEEP_LAST,
-            depth=10
+            depth=1
         )
         
         self.falcon_sub = self.create_subscription(

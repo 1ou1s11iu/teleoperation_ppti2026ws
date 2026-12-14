@@ -19,27 +19,28 @@ PPTI_WS2026/
     └── ros2_ws/                  # Main ROS 2 workspace for Gazebo simulation & controllers
         ├── single_franka_falcon_teleop.launch.py
         └── src/
+            ├── ppti_teleop/            # Clean 6D impedance controller, Gazebo world, launch & plotter
             ├── franka_description/     # Franka Emika URDF/Xacro models & meshes (FR3, Panda, Duo)
-            ├── dual_franka_gazebo/     # Gazebo launch files & Python teleop bridge scripts
-            └── franka_teleop_ros2/     # Custom C++ impedance controllers & Falcon leader nodes
+            ├── dual_franka_gazebo/     # Legacy Gazebo launch files & Python teleop bridge scripts
+            └── franka_teleop_ros2/     # Legacy C++ impedance controllers & Falcon leader nodes
 ```
 
-### A. Raspberry Pi Side (`PPTI_WS2026/RaspberryPi/`)
-* **`libnifalcon/`**: The C++ driver library for communicating with the Novint Falcon over USB (`libusb-1.0`), loading its firmware (`novint_T2.bin`), and computing forward/inverse delta-robot kinematics (`FalconKinematicStamper`).
+### A. Raspberry Pi / Driver Side (`PPTI_WS2026/RaspberryPi/`)
+* **`libnifalcon/`**: The C++ driver library for communicating with the Novint Falcon over USB (`libusb-1.0`), loading its firmware (`NOVINT_FALCON_NVENT_FIRMWARE`), and computing forward/inverse delta-robot kinematics (`FalconKinematicStamper`).
   * Includes Linux udev rules at `PPTI_WS2026/RaspberryPi/libnifalcon/linux/40-novint-falcon-udev.rules`.
 * **`falcon_ros2_cpp` (`src/falcon_publisher.cpp`)**: A ROS 2 C++ node that:
-  * Opens the Falcon USB device, loads the firmware, and runs a 100 Hz I/O loop.
-  * Publishes the 3D end-effector position `(x, y, z)` to `/falcon1/position` (`geometry_msgs/msg/Point`) and `/falcon1/position_stamped` (`geometry_msgs/msg/PointStamped`).
-  * Subscribes to `/falcon1/force_feedback` (`geometry_msgs/msg/Vector3`) to apply haptic force feedback to the user's hand.
+  * Opens the Falcon USB device, loads the firmware, and runs a hardware-paced **1 kHz** USB I/O loop with a 100 ms force safety watchdog and `±5.0 N` clamp.
+  * Publishes the 3D end-effector position `(x, y, z)` to `/falcon1/position` (`geometry_msgs/msg/Point`, `BEST_EFFORT`) and button bitmask to `/falcon1/buttons` (`std_msgs/msg/Int32`, `RELIABLE`, change-driven + 10 Hz heartbeat).
+  * Subscribes to `/falcon1/force_feedback` (`geometry_msgs/msg/Vector3`, `BEST_EFFORT`) to apply haptic force feedback to the user's hand.
 
 ### B. PC Side (`PPTI_WS2026/PC/ros2_ws/`)
-* **`franka_description`**: Official Franka Emika URDF/Xacro models (`fr3.urdf.xacro`), meshes, and `gz_ros2_control` configuration that bridges `ros2_control` with Gazebo.
-* **`dual_franka_gazebo`**: Simulation launch files and Python teleoperation bridge nodes for Gazebo:
-  * `scripts/falcon_trajectory_control.py`: Subscribes to `/falcon1/position`, records the initial Falcon position as the center, maps Falcon `(dx, dy, dz)` offsets to the first 3 joints of the Franka arm (`fr3_joint1..3`), and publishes 20 Hz `JointTrajectory` messages to `/joint_trajectory_controller/joint_trajectory`.
-  * `scripts/falcon_simple_control.py`: Similar to trajectory control, but publishes `Float64MultiArray` commands to `/joint_position_example_controller/commands`.
-* **`franka_teleop_ros2`**: Custom C++ `ros2_control` impedance controllers and a direct Falcon leader node:
-  * `src/falcon_joint_impedance_controller.cpp`: A custom torque (`effort`) controller that integrates velocity commands (`~/command`), computes joint-space PD impedance torques ($\tau_d = K(q_d - q) - D\dot{q}$), and publishes scaled joint torques back as haptic force feedback (`~/feedback`).
-  * `src/leader_falcon.cpp` & `src/dual_leader_falcon.cpp`: Bridges Falcon velocities and force feedback with `FalconJointImpedanceController`.
+* **`ppti_teleop`** *(active stack)*:
+  * `launch/teleop_sim.launch.py` & `worlds/teleop_world.sdf`: Launches Gazebo with the Franka FR3, work table, dynamic target block, `ros2_control` (`effort_controller` / `joint_trajectory_controller`), and a 1 kHz wrist Force/Torque sensor bridged to `/fr3/wrist_wrench`.
+  * `scripts/teleop_controller.py`: 200 Hz 6D Cartesian Impedance Controller (Pinocchio) with gravity compensation, nullspace posture control, center-button (`0x4`) workspace clutching, and bilateral haptic force feedback.
+  * `scripts/record_and_plot.py`: Records live teleoperation CSV logs and auto-generates 6 presentation PNG graphs.
+* **`franka_description`**: Official Franka Emika URDF/Xacro models (`fr3.urdf.xacro`), meshes, wrist F/T sensor definition, and `gz_ros2_control` configuration bridging `ros2_control` with Gazebo.
+* **`dual_franka_gazebo`** *(legacy)*: Earlier simulation launch files and Python joint-space teleoperation bridge scripts (`falcon_trajectory_control.py`, `falcon_simple_control.py`).
+* **`franka_teleop_ros2`** *(legacy)*: Earlier custom C++ `ros2_control` joint-impedance controllers (`falcon_joint_impedance_controller.cpp`) and Falcon leader nodes (`leader_falcon.cpp`, `dual_leader_falcon.cpp`).
 
 ---
 
@@ -54,48 +55,41 @@ flowchart LR
     subgraph RPi ["Falcon Driver (PPTI_WS2026/RaspberryPi)"]
         libnifalcon["libnifalcon<br/>(USB Driver & Kinematics)"]
         falcon_pub["falcon_ros2_cpp<br/>(falcon_publisher.cpp)"]
-        Falcon <-->|"USB (100Hz I/O)"| libnifalcon
+        Falcon <-->|"USB (1 kHz I/O)"| libnifalcon
         libnifalcon <--> falcon_pub
     end
 
     subgraph PC ["PC (PPTI_WS2026/PC/ros2_ws)"]
-        subgraph TeleopNodes ["Teleop Bridge Nodes (Choose Mode)"]
-            traj_node["falcon_trajectory_control.py<br/>(Mode A: Trajectory Control)"]
-            simple_node["falcon_simple_control.py<br/>(Mode B: Position Control)"]
-            dual_leader["dual_leader_falcon.cpp<br/>(Mode C: Impedance + Force Feedback)"]
+        subgraph TeleopNodes ["Teleop & Evaluation Nodes (ppti_teleop)"]
+            imp_ctrl["teleop_controller.py<br/>(200 Hz 6D Pinocchio Impedance)"]
+            recorder["record_and_plot.py<br/>(CSV Logger + 6 PNG Plots)"]
         end
 
-        subgraph ROS2Control ["ros2_control (/controller_manager)"]
-            jtc["joint_trajectory_controller"]
-            jpec["joint_position_example_controller"]
-            fjic["falcon_joint_impedance_controller.cpp"]
+        subgraph ROS2Control ["ros2_control (/controller_manager, 1 kHz)"]
+            eff_ctrl["effort_controller<br/>(JointGroupEffortController)"]
+            jtc["joint_trajectory_controller<br/>(Optional Position Mode)"]
             jsb["joint_state_broadcaster"]
         end
 
         subgraph GazeboSim ["Gazebo (ros_gz_sim)"]
-            ign_plugin["gz_ros2_control"]
-            fr3_model["Franka FR3 URDF + Table<br/>(franka_description)"]
+            ign_plugin["gz_ros2_control + ros_gz_bridge"]
+            fr3_model["Franka FR3 + Wrist F/T + Table/Block<br/>(franka_description + teleop_world.sdf)"]
             ign_plugin <--> fr3_model
         end
     end
 
-    %% ROS 2 Network Connections
-    falcon_pub -->|"/falcon1/position"| traj_node
-    falcon_pub -->|"/falcon1/position"| simple_node
-    falcon_pub -->|"/falcon1/position"| dual_leader
-    dual_leader -->|"/falcon1/force_feedback"| falcon_pub
+    %% ROS 2 Connections
+    falcon_pub -->|"/falcon1/position & /buttons"| imp_ctrl
+    imp_ctrl -->|"/falcon1/force_feedback"| falcon_pub
 
     %% Internal PC Connections
-    jsb -->|"/joint_states"| traj_node
-    jsb -->|"/joint_states"| simple_node
+    jsb -->|"/joint_states"| imp_ctrl
+    imp_ctrl -->|"/effort_controller/commands"| eff_ctrl
+    imp_ctrl -->|"/fr3/ee_position & /ee_target"| recorder
+    ign_plugin -->|"/fr3/wrist_wrench (1 kHz)"| recorder
 
-    traj_node -->|"/joint_trajectory_controller/joint_trajectory"| jtc
-    simple_node -->|"/joint_position_example_controller/commands"| jpec
-    dual_leader <-->|"~/command & ~/feedback"| fjic
-
+    eff_ctrl --> ign_plugin
     jtc --> ign_plugin
-    jpec --> ign_plugin
-    fjic --> ign_plugin
     ign_plugin --> jsb
 ```
 
